@@ -53,12 +53,13 @@ stays untouched.
 - Integration test: `node core/tests/hub.test.mjs` → **13 subtests pass**, 0 fail (mock upstream;
   no owner services/keys involved). Covers auth boundaries, setup, add-ons, voice, chat streaming,
   HA approval + phone notification action, memory, runner token scope, pairing, update check.
-- **Final state (13:45):** UI, Android/Wear APKs, desktop exe, DSH runner, docs, Windows
+- **Final state (14:35):** UI, Android/Wear APKs, desktop exe, DSH runner, docs, Windows
   installer, server ZIP and portable ZIP are built. Tests: core 13/13, runner 8/8, desktop
   34 pass + 1 ignored + self-test 10/10, UI jsdom 126 + 23 checks, ShellCheck/bash -n
   clean, Android builds/signer verified. Clean KVM VMs verified Windows 11 silent
-  install/setup/chat/uninstall, elevated server mode/boot task/reboot and Linux native/
-  Docker install/uninstall plus qwen4 setup/chat/memory. Audit: 1,110 files scanned
+  install/setup/chat/uninstall, elevated server mode/boot task/reboot, default-path and
+  desktop-window checks, and Linux native/Docker install/uninstall plus qwen4 setup/chat/
+  memory. Audit: 1,116 files scanned
   (source, APKs, server ZIP, portable ZIP, installer/stage payloads), 0 owner/credential
   findings, 1 suppressed vendor-runtime parser string. Release hashes are in `dist/SHA256SUMS.txt`. Details in
   `docs/AUDIT.md`; private raw test logs are in `jarvis-community-private-audit/vm-tests`.
@@ -67,12 +68,12 @@ stays untouched.
   No work was performed in the old tree.
 - **Remaining unverified:** interactive installer pages, custom non-default path with
   spaces, LAN access from another device on a Private/Domain profile, desktop tray/hotkey/
-  sign-out behavior, physical phone/watch pairing, real DSH, real GitHub release/update,
+  sign-out behavior, physical phone/watch pairing, real DSH, automatic update apply,
   code signing. See `docs/AUDIT.md` and `docs/MANUAL-TEST.md`.
-- GitHub: owner/repo/author/email filled and the owner has created the repository, but it
-  appears **private** and no token was supplied; no push/release has been completed. The
-  built update defaults point at the configured repo; update checks need it to be public.
-  Local Git commit/tag and remote are ready.
+- GitHub: public repository `Grlewis1/jarvis-community`, MIT licence, GitHub Pages homepage
+  at `https://grlewis1.github.io/jarvis-community/`, Release `v0.1.0` with five files plus
+  `SHA256SUMS.txt`. Live `/api/update/check` against the public release returned `ok:true`
+  (current/latest 0.1.0). Automatic installer apply remains untested.
 
 ## Layout and commands
 
@@ -190,8 +191,8 @@ stays untouched.
 
 ## Next job
 
-Owner action: decide whether the update repository will be public (or provide a separate
-public release repo), provide GitHub write access or create/push the repository, and finish
-the remaining manual acceptance: phone/watch hardware, Windows server mode/elevated
-helpers, desktop window, real DSH, and a public GitHub release/update. Clean-VM PC and
-Linux/Docker install paths have been verified; see `docs/AUDIT.md` and private `vm-tests`.
+Owner action: finish the remaining manual acceptance (phone/watch hardware, desktop tray/
+hotkey, interactive installer pages, LAN access on a Private/Domain profile, real DSH,
+automatic update apply, code signing). The public repository, homepage, MIT licence and
+Release v0.1.0 are live; clean-VM PC/Linux/Docker install paths and the HUD update check
+against the public release have been verified (see `docs/AUDIT.md` and private `vm-tests`).

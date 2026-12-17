@@ -153,3 +153,18 @@ Updated: 2026-12-17 11:36
   Allow let the test proceed. Documented in `docs/INSTALL-WINDOWS.md`.
 - **Status:** desktop window and default path with spaces verified; tray/hotkey/sign-out
   and interactive installer pages remain.
+
+### 2026-12-17 14:35 — MIT licence, public homepage and GitHub release
+- **Did:** Chose MIT, replaced LICENSE, updated README/example docs, and created
+  `docs/index.html` (plus `.nojekyll`) as a public homepage with a capability/limits
+  matrix. Enabled GitHub Pages from `main /docs`, set the repository Homepage field,
+  committed `ef417e7`, force-replaced the generated placeholder README commit with the
+  project history, pushed `main` and `v0.1.0`, and published Release `v0.1.0` with all
+  five release assets plus `SHA256SUMS.txt`.
+- **Evidence:** repo is public and GitHub reports MIT; Pages status `built`;
+  https://grlewis1.github.io/jarvis-community/ returns 200; release assets are uploaded
+  and their sizes/checksum list match local files; `/api/update/check` against the live
+  release returned `ok:true`, current/latest `0.1.0`.
+- **Unverified:** automatic installer apply, physical devices, real DSH, interactive
+  installer pages, LAN access on a Private/Domain profile, desktop tray/hotkey, code signing.
+- **Next:** owner manual acceptance; no remaining build/publishing work in this environment.
