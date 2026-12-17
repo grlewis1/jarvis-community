@@ -1,0 +1,15 @@
+{
+  "name": "jarvis-community-dsh-runner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional external DSH runner for JARVIS Community. No npm dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node dsh-runner.mjs",
+    "check": "node dsh-runner.mjs --check",
+    "test": "node tests/runner.test.mjs"
+  }
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JARVIS Community — hub unreachable</title>
+<meta name="color-scheme" content="dark" />
+<style>
+  :root {
+    --bg: #03060c; --card: #070e19; --line: rgba(255, 92, 138, .28);
+    --cyan: #7df9ff; --text: #dbe9f7; --dim: #6b8098; --pink: #ff5c8a; --amber: #ffb347;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px;
+    background: radial-gradient(1100px 560px at 50% -10%, #1a0b14 0%, var(--bg) 62%);
+    color: var(--text); font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  }
+  .card {
+    width: min(560px, 94vw); background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 30px 30px 26px; box-shadow: 0 28px 80px rgba(0,0,0,.55);
+  }
+  .ring {
+    width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line);
+    display: grid; place-items: center; color: var(--pink); font-size: 24px;
+    box-shadow: 0 0 28px rgba(255, 92, 138, .22), inset 0 0 18px rgba(255, 92, 138, .10);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
+  h1 { font-size: 17px; letter-spacing: .18em; margin: 18px 0 4px; font-weight: 600; }
+  .sub { color: var(--dim); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+  p { font-size: 13.5px; line-height: 1.6; color: #c5d6e6; }
+  .since { font: 12px "Consolas", monospace; color: var(--amber); margin: 14px 0 2px; }
+  .hub { font: 11px "Consolas", monospace; color: var(--dim); word-break: break-all; }
+  .actions { display: flex; gap: 10px; margin-top: 22px; align-items: center; }
+  button {
+    background: var(--cyan); color: #04121a; border: 0; border-radius: 4px;
+    padding: 10px 16px; font: 600 11px "Bahnschrift", sans-serif; letter-spacing: .14em;
+    text-transform: uppercase; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .5; cursor: default; }
+  .status { font: 11px "Consolas", monospace; color: var(--dim); }
+  .hint { margin-top: 18px; color: var(--dim); font-size: 11.5px; line-height: 1.55; }
+  code { color: var(--cyan); font-family: "Consolas", monospace; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="ring">◎</div>
+    <h1>HUB UNREACHABLE</h1>
+    <div class="sub">JARVIS Community — desktop shell</div>
+    <p>
+      The shell is running, but it cannot reach the configured JARVIS hub. This is the honest
+      state: no cached numbers are being shown and nothing is queued for approval while the hub is
+      away. The connection is retried automatically every 10 seconds and this page will close
+      itself when the hub answers.
+    </p>
+    <div class="since" id="since">down since —</div>
+    <div class="hub" id="hub">hub: —</div>
+    <div class="actions">
+      <button id="retry" type="button">Retry now</button>
+      <span class="status" id="status">waiting for the hub…</span>
+    </div>
+    <div class="hint">
+      If this persists, check that the hub server is running and that the hub URL in Settings is
+      correct, then use <code>Open app log</code> from the system tray for the last connection
+      errors.
+    </div>
+  </div>
+
+<script>
+(() => {
+  const invoke = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args || {});
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const since = Number(params.get('since') || 0);
+  if (since > 0) {
+    const d = new Date(since * 1000);
+    $('since').textContent = 'down since ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  invoke('get_config').then((cfg) => {
+    if (cfg && cfg.hubUrl) $('hub').textContent = 'hub: ' + cfg.hubUrl;
+  }).catch(() => {});
+  $('retry').addEventListener('click', async () => {
+    $('retry').disabled = true;
+    $('status').textContent = 'probing the hub…';
+    try {
+      const ok = await invoke('retry_now');
+      $('status').textContent = ok ? 'hub answered — reconnecting…' : 'still unreachable — retrying automatically';
+    } catch (e) {
+      $('status').textContent = 'retry failed: ' + e;
+    }
+    $('retry').disabled = false;
+  });
+})();
+</script>
+</body>
+</html>

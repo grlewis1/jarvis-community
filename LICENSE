@@ -1,0 +1,23 @@
+JARVIS Community Edition — Friend Test Build Licence
+Copyright (c) 2026 JARVIS Community Edition contributors. All rights reserved.
+
+This software and associated documentation are provided for evaluation and testing by
+people who have been given access by the project owner.
+
+Permission is granted to such testers to install and use this software on their own
+machines for evaluation, and to make copies for backup or testing. No other right is
+granted. You may not sell, publish, sublicense or redistribute this software or a
+modified version of it without the project owner's prior written permission, except
+where a third-party licence expressly allows it. Third-party components remain under
+their own licences (see THIRD-PARTY-NOTICES.md and the licence files shipped with
+them).
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+If this repository is later published under an open-source licence, that licence will
+replace this test-build licence in the repository; the third-party terms still apply.

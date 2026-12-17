@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05080f">
+  <meta name="description" content="J.A.R.V.I.S. Community Edition — your self-hosted, community-safe assistant hub.">
+  <title>J.A.R.V.I.S. Community Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a12'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2358d7ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2358d7ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/vendor/qrcode.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body class="app-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <!-- Boot / connection screen -->
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-inner">
+      <svg class="boot-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="bootGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#bff4ff" stop-opacity=".95"/>
+            <stop offset="45%" stop-color="#58d7ff" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#58d7ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(127,140,255,.22)" stroke-width="1.5"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#58d7ff" stroke-width="2.5" stroke-dasharray="34 8 12 8"/>
+        <circle cx="32" cy="32" r="13" fill="url(#bootGlow)" opacity=".65"/>
+        <circle cx="32" cy="32" r="9" fill="none" stroke="rgba(191,244,255,.85)" stroke-width="1.5"/>
+        <circle cx="32" cy="32" r="4" fill="#d9f9ff"/>
+      </svg>
+      <p class="eyebrow">J.A.R.V.I.S. Community Edition</p>
+      <h1 id="bootTitle">Connecting to your hub</h1>
+      <p class="muted" id="bootText">Loading your settings…</p>
+      <div class="boot-spinner" id="bootSpinner" aria-hidden="true"></div>
+      <button type="button" class="btn btn-primary" id="bootRetry" hidden>Try again</button>
+    </div>
+  </div>
+
+  <!-- Application -->
+  <div id="app" class="app" hidden>
+    <div class="chrome">
+      <header class="topbar">
+        <a class="brand" href="#chat" aria-label="J.A.R.V.I.S. Community Edition — Chat">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="headerGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#bff4ff" stop-opacity=".95"/>
+                <stop offset="45%" stop-color="#58d7ff" stop-opacity=".85"/>
+                <stop offset="100%" stop-color="#58d7ff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="headerRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8be9ff"/>
+                <stop offset="55%" stop-color="#58d7ff"/>
+                <stop offset="100%" stop-color="#7f8cff"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(127,140,255,.22)" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="23" fill="none" stroke="url(#headerRing)" stroke-width="2.5" stroke-dasharray="34 8 12 8"/>
+            <circle cx="32" cy="32" r="13" fill="url(#headerGlow)" opacity=".65"/>
+            <circle cx="32" cy="32" r="9" fill="none" stroke="rgba(191,244,255,.85)" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="4" fill="#d9f9ff"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name">J.A.R.V.I.S.</span>
+            <span class="brand-edition">Community Edition</span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <div class="conn-pill" id="connPill" role="status" aria-live="polite" data-state="checking">
+            <span class="conn-dot" aria-hidden="true"></span>
+            <span class="conn-text" id="connText">Connecting…</span>
+            <span class="conn-version" id="connVersion"></span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm update-check" id="updateCheckBtn" aria-label="Check for updates">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0114.9-4M20 12a8 8 0 01-14.9 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.6 4.6V8h-3.4M5.4 19.4V16H8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="btn-label" id="updateCheckLabel">Check for updates</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" class="tab" id="tab-chat" role="tab" aria-selected="true" aria-controls="panel-chat" data-tab="chat" tabindex="0">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 6.5A2.5 2.5 0 017 4h10a2.5 2.5 0 012.5 2.5v7A2.5 2.5 0 0117 16H9.8L5 19.5v-3.2A2.5 2.5 0 014.5 14V6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 8.5h7M8.5 11.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Chat</span>
+          <span class="tab-badge" id="chatApprovalBadge" hidden></span>
+        </button>
+        <button type="button" class="tab" id="tab-home" role="tab" aria-selected="false" aria-controls="panel-home" data-tab="home" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11.2L12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 10v9h4.1v-5.2h4.2V19h4.1v-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="tab" id="tab-agents" role="tab" aria-selected="false" aria-controls="panel-agents" data-tab="agents" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="7.5" width="14" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v3.5M8.8 11.5v2M15.2 11.5v2M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="4" r="1.1" fill="currentColor"/></svg>
+          <span>Agents</span>
+        </button>
+        <button type="button" class="tab" id="tab-addons" role="tab" aria-selected="false" aria-controls="panel-addons" data-tab="addons" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16.5 13.2v6.6M13.2 16.5h6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Add-ons</span>
+        </button>
+        <button type="button" class="tab" id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" data-tab="settings" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h9M18 17h1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+
+      <!-- Update banner -->
+      <section id="updateBanner" class="update-banner" aria-label="Update notice" aria-live="polite" hidden>
+        <div class="update-banner-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v11M8 10l4 4 4-4M5 18h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="update-banner-body">
+          <div class="update-banner-head">
+            <h2 id="updateTitle"></h2>
+            <span class="badge" id="updateBadge" hidden></span>
+          </div>
+          <p id="updateText" class="update-banner-text"></p>
+          <details id="updateNotesWrap" class="update-notes" hidden>
+            <summary>Release notes</summary>
+            <div id="updateNotes" class="markdown"></div>
+          </details>
+          <div id="updateActions" class="update-banner-actions"></div>
+        </div>
+        <button type="button" id="updateDismiss" class="icon-btn update-dismiss" aria-label="Dismiss update notice">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </section>
+    </div>
+
+    <main class="app-main" id="main">
+      <!-- ═══ Chat ═══ -->
+      <section id="panel-chat" class="panel panel-chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Conversation</p>
+            <h1>Chat</h1>
+          </div>
+          <div class="panel-heading-actions">
+            <span class="chip" id="chatModelChip" hidden></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="copyChatBtn">Copy transcript</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="newChatBtn">New chat</button>
+          </div>
+        </div>
+
+        <div class="chat-card card">
+          <section id="approvalsRegion" class="approvals" aria-labelledby="approvalsTitle" hidden>
+            <div class="approvals-head">
+              <div class="approvals-title">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <h2 id="approvalsTitle">Needs your approval</h2>
+                <span class="badge badge--warn" id="approvalsCount" hidden></span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="refreshApprovalsBtn">Refresh</button>
+            </div>
+            <div id="approvalList" class="approval-list"></div>
+          </section>
+
+          <div id="messages" class="messages" aria-label="Chat messages">
+            <div id="chatEmpty" class="chat-empty">
+              <span class="reactor-mini reactor-mini--lg" aria-hidden="true"></span>
+              <p class="eyebrow">Ready when you are</p>
+              <h2 id="chatEmptyTitle">How can I help?</h2>
+              <p class="muted">Ask a question, think something through, or hand over a task. Replies come from the AI provider you configured on this hub.</p>
+              <div class="suggestions" id="chatSuggestions" aria-label="Suggested prompts">
+                <button type="button" class="suggestion">What can you help me with?</button>
+                <button type="button" class="suggestion">Draft a short, friendly status update</button>
+                <button type="button" class="suggestion">Help me plan my afternoon</button>
+              </div>
+            </div>
+            <div id="messageList" class="message-list" role="log" aria-live="polite" aria-relevant="additions text"></div>
+          </div>
+          <button type="button" class="jump-latest" id="jumpLatest" hidden aria-label="Jump to the latest message">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Latest
+          </button>
+
+          <div id="chatError" class="inline-alert inline-alert--danger chat-error" role="alert" hidden></div>
+
+          <form id="chatForm" class="composer" novalidate>
+            <label class="sr-only" for="chatInput">Message</label>
+            <textarea id="chatInput" name="message" rows="1" maxlength="12000" placeholder="Message J.A.R.V.I.S.…" autocomplete="off" aria-describedby="chatHint"></textarea>
+            <div class="composer-actions">
+              <button type="button" id="chatStopBtn" class="btn btn-ghost" hidden>Stop</button>
+              <button type="submit" id="chatSendBtn" class="btn btn-primary">
+                <span>Send</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12l15-7-4.2 15-3.3-6.1L4 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </form>
+          <p class="chat-hint" id="chatHint">Enter to send · Shift+Enter for a new line. The transcript is saved in this browser for this chat session. The hub sends your messages only to the AI provider you configured.</p>
+          <div class="sr-only" id="chatLive" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ═══ Home ═══ -->
+      <section id="panel-home" class="panel" role="tabpanel" aria-labelledby="tab-home" tabindex="0" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Home Assistant</p>
+            <h1>Home</h1>
+          </div>
+          <div class="panel-heading-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="refreshHomeBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0114.9-4M20 12a8 8 0 01-14.9 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.6 4.6V8h-3.4M5.4 19.4V16H8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="homeAlert" class="inline-alert inline-alert--danger" role="alert" hidden></div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">Connection</span>
+            <strong class="stat-value" id="homeConnState">—</strong>
+            <span class="stat-detail" id="homeConnDetail">Not checked yet</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Entities</span>
+            <strong class="stat-value" id="homeEntityCount">—</strong>
+            <span class="stat-detail" id="homeEntityDetail">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Direct control</span>
+            <strong class="stat-value" id="homeControlState">—</strong>
+            <span class="stat-detail" id="homeControlDetail">—</span>
+          </div>
+        </div>
+
+        <div id="homeReadOnlyNotice" class="inline-alert inline-alert--info home-readonly" hidden>
+          <span>Home Assistant is connected in <strong>read-only</strong> mode. Enable direct control in Settings if you want buttons here.</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-open-settings="home">Open Home Assistant settings</button>
+        </div>
+
+        <div id="homeUnavailable" class="empty-state card" hidden>
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 11.2L12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 10v9h4.1v-5.2h4.2V19h4.1v-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <h2 id="homeUnavailableTitle">Home Assistant isn't connected</h2>
+          <p class="muted" id="homeUnavailableText">Enable Home Assistant in Settings to see your entities here.</p>
+          <button type="button" class="btn btn-secondary" data-open-settings="home">Open Home Assistant settings</button>
+        </div>
+
+        <div id="homeContent" hidden>
+          <div class="toolbar">
+            <label class="search-field" for="homeSearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5L20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="homeSearch" type="search" placeholder="Filter entities by name or ID" autocomplete="off" spellcheck="false">
+            </label>
+            <span class="muted toolbar-count" id="homeFilterCount"></span>
+          </div>
+          <div id="homeEmpty" class="empty-state empty-state--compact" hidden>
+            <h2>No entities found</h2>
+            <p class="muted">Home Assistant connected, but returned no entities for this account.</p>
+          </div>
+          <div id="homeEntities" class="entity-grid"></div>
+          <div id="homeNoMatch" class="empty-state empty-state--compact" hidden>
+            <h2>No matches</h2>
+            <p class="muted">No entities match your filter.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ Agents ═══ -->
+      <section id="panel-agents" class="panel" role="tabpanel" aria-labelledby="tab-agents" tabindex="0" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Agent runners</p>
+            <h1>Agents</h1>
+          </div>
+          <div class="panel-heading-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="refreshAgentsBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0114.9-4M20 12a8 8 0 01-14.9 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.6 4.6V8h-3.4M5.4 19.4V16H8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="two-col agents-layout">
+          <div class="stack">
+            <form id="taskForm" class="card form-card" novalidate>
+              <div class="card-head">
+                <h2>Queue a task</h2>
+                <span class="badge" id="agentsTaskMode">External runner</span>
+              </div>
+              <p class="muted">Describe work for an agent runner. Tasks wait in the queue until a runner you control claims them.</p>
+              <div id="agentDisabledNotice" class="inline-alert inline-alert--warning" hidden>
+                <span>Agent runners are disabled. Enable them in Settings → Agents before queuing tasks.</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-open-settings="agent">Open agent settings</button>
+              </div>
+              <div class="field">
+                <label for="taskText">Task</label>
+                <textarea id="taskText" rows="4" maxlength="4000" placeholder="Describe the work for the agent runner…" aria-describedby="taskTextHint"></textarea>
+                <p class="hint" id="taskTextHint">A runner must poll this hub's runner URL with the runner token. Queued tasks have no local fallback in this edition.</p>
+              </div>
+              <div class="form-alert" id="taskError" role="alert" hidden></div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="taskSubmitBtn">Queue task</button>
+              </div>
+            </form>
+
+            <section class="card runner-card" aria-labelledby="runnerTitle">
+              <div class="card-head">
+                <h2 id="runnerTitle">Runner connection</h2>
+                <span class="badge" id="agentsRunnerBadge">Not checked</span>
+              </div>
+              <p class="muted">Configure a runner on another machine with this URL and token. It only needs HTTP reachability to the hub.</p>
+              <div class="field">
+                <label for="agentsRunnerUrl">Runner URL</label>
+                <div class="secret-row">
+                  <input id="agentsRunnerUrl" type="text" class="mono-input" readonly value="" aria-label="Runner URL">
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy-target="agentsRunnerUrl">Copy</button>
+                </div>
+                <p class="hint">Runners poll <code>GET /api/agent/tasks</code> on this address.</p>
+              </div>
+              <div class="field">
+                <label for="agentsRunnerToken">Runner token</label>
+                <div class="secret-row">
+                  <input id="agentsRunnerToken" type="password" class="mono-input" readonly autocomplete="off" spellcheck="false" value="" aria-label="Runner token">
+                  <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="agentsRunnerToken" aria-pressed="false">Show</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy-target="agentsRunnerToken">Copy</button>
+                </div>
+                <p class="hint" id="agentsRunnerHint">Only give this token to runners you control. Rotate it in Settings → Agents if it is ever exposed.</p>
+              </div>
+              <p class="runner-status" id="agentsRunnerSeen">Last runner poll: not yet</p>
+              <details class="runner-help">
+                <summary>How a runner claims work</summary>
+                <ol class="plain-list">
+                  <li>Poll <code>GET /api/agent/tasks</code> with <code>Authorization: Bearer &lt;runner token&gt;</code>.</li>
+                  <li>Claim a task with <code>POST /api/task/:id/claim?host=…</code>.</li>
+                  <li>Report progress with <code>/note</code> or a transcript with <code>/transcript</code>.</li>
+                  <li>Finish with <code>POST /api/task/:id/result</code> and a status of <code>done</code>, <code>failed</code> or <code>cancelled</code>.</li>
+                </ol>
+              </details>
+            </section>
+          </div>
+
+          <section class="card task-card" aria-labelledby="taskQueueTitle">
+            <div class="card-head">
+              <h2 id="taskQueueTitle">Task queue</h2>
+              <span class="muted" id="taskCount"></span>
+            </div>
+            <div class="inline-alert inline-alert--danger" id="taskErrorBox" role="alert" hidden></div>
+            <div id="taskEmpty" class="empty-state empty-state--compact" hidden>
+              <h3>No tasks yet</h3>
+              <p class="muted">Queue a task and it will appear here. A runner can pick it up once it polls the hub.</p>
+            </div>
+            <div id="taskList" class="task-list" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ═══ Add-ons ═══ -->
+      <section id="panel-addons" class="panel" role="tabpanel" aria-labelledby="tab-addons" tabindex="0" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Companion apps</p>
+            <h1>Add-ons &amp; pairing</h1>
+          </div>
+        </div>
+
+        <div class="two-col addons-layout">
+          <div class="stack">
+            <section class="card" aria-labelledby="downloadTitle">
+              <div class="card-head">
+                <h2 id="downloadTitle">Download companion apps</h2>
+                <span class="badge" id="addonsAvailabilityBadge">Checking</span>
+              </div>
+              <p class="muted">Install the Android app on your phone. The Wear OS app works together with the paired Android phone.</p>
+              <div id="downloadList" class="download-list"></div>
+              <div class="addons-page">
+                <div class="qr-frame qr-frame--small" id="addonsQrFrame">
+                  <div id="addonsQr" class="qr-host"></div>
+                </div>
+                <div class="addons-page-info">
+                  <h3>Open the add-ons page on your phone</h3>
+                  <p class="hint" id="addonsQrHint">Scan to open this hub's add-ons page, with download links and pairing steps.</p>
+                  <div class="secret-row">
+                    <input id="addonsPageUrl" type="text" class="mono-input" readonly aria-label="Add-ons page address" value="">
+                    <button type="button" class="btn btn-ghost btn-sm" data-copy-target="addonsPageUrl">Copy</button>
+                  </div>
+                  <p class="hint" id="addonsLoopbackNote" hidden></p>
+                </div>
+              </div>
+              <p class="hint">Download links are public while the add-on is installed on this hub. Only the packages bundled with your install can be downloaded.</p>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="card pairing-card" aria-labelledby="pairingTitle">
+              <div class="card-head">
+                <h2 id="pairingTitle">Pair a phone or watch</h2>
+                <span class="badge" id="pairingStatusBadge">Ready</span>
+              </div>
+              <p class="muted">Generate a one-time code, then scan the QR code with the JARVIS Android app. Codes expire after five minutes and can be used once.</p>
+              <div id="pairingAlert" class="inline-alert inline-alert--danger" role="alert" hidden></div>
+              <div id="pairingUnavailable" class="inline-alert inline-alert--warning" hidden>Pairing is not available on this hub.</div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="pairBtn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5h2.5v2.5h-2.5zM17.5 17.5h2.5v2.5h-2.5zM13.5 17.5h1.5M17.5 13.5h1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                  <span>Generate pairing code</span>
+                </button>
+              </div>
+              <div id="pairingResult" hidden>
+                <div class="pair-layout">
+                  <div class="qr-frame" id="pairQrFrame">
+                    <div id="pairQr" class="qr-host"></div>
+                  </div>
+                  <div class="pair-info">
+                    <span class="pair-code-label">One-time pairing code</span>
+                    <div class="pair-code" id="pairCode"></div>
+                    <span class="badge" id="pairExpiryBadge">Expires in 5:00</span>
+                    <p class="hint" id="pairingExpiryNote" hidden></p>
+                    <p class="hint">The QR code opens <code>jarvis://pair?…</code> with this code. Never share it publicly.</p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="pairUrl">Pairing link</label>
+                  <div class="secret-row">
+                    <input id="pairUrl" type="text" class="mono-input" readonly aria-label="Pairing link" value="">
+                    <button type="button" class="btn btn-ghost btn-sm" data-copy-target="pairUrl">Copy</button>
+                  </div>
+                </div>
+                <div class="inline-alert inline-alert--warning" id="pairLoopbackNote" hidden></div>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" id="newPairBtn">Generate a new code</button>
+                </div>
+              </div>
+
+              <div class="manual-pairing">
+                <h3>Manual pairing</h3>
+                <p class="hint">If you can't scan the QR code, enter this hub's address and your access token in the phone app. The token is shown (masked, with copy) in <button type="button" class="link-btn" data-open-settings="security">Settings → Security</button>.</p>
+                <div class="field">
+                  <label for="pairingHubUrl">Hub address</label>
+                  <div class="secret-row">
+                    <input id="pairingHubUrl" type="text" class="mono-input" readonly aria-label="Hub address" value="">
+                    <button type="button" class="btn btn-ghost btn-sm" data-copy-target="pairingHubUrl">Copy</button>
+                  </div>
+                </div>
+                <p class="hint" id="pairingHubHint"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ Settings ═══ -->
+      <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Configuration</p>
+            <h1>Settings</h1>
+          </div>
+        </div>
+
+        <div class="settings-layout">
+          <div class="settings-nav" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
+            <button type="button" class="settings-tab" id="settings-tab-profile" role="tab" aria-selected="true" aria-controls="settings-profile" data-settings-tab="profile" tabindex="0">Profile</button>
+            <button type="button" class="settings-tab" id="settings-tab-provider" role="tab" aria-selected="false" aria-controls="settings-provider" data-settings-tab="provider" tabindex="-1">AI provider</button>
+            <button type="button" class="settings-tab" id="settings-tab-voice" role="tab" aria-selected="false" aria-controls="settings-voice" data-settings-tab="voice" tabindex="-1">Voice</button>
+            <button type="button" class="settings-tab" id="settings-tab-home" role="tab" aria-selected="false" aria-controls="settings-home" data-settings-tab="home" tabindex="-1">Home Assistant</button>
+            <button type="button" class="settings-tab" id="settings-tab-agent" role="tab" aria-selected="false" aria-controls="settings-agent" data-settings-tab="agent" tabindex="-1">Agents</button>
+            <button type="button" class="settings-tab" id="settings-tab-addons" role="tab" aria-selected="false" aria-controls="settings-addons" data-settings-tab="addons" tabindex="-1">Add-ons</button>
+            <button type="button" class="settings-tab" id="settings-tab-updates" role="tab" aria-selected="false" aria-controls="settings-updates" data-settings-tab="updates" tabindex="-1">Updates</button>
+            <button type="button" class="settings-tab" id="settings-tab-network" role="tab" aria-selected="false" aria-controls="settings-network" data-settings-tab="network" tabindex="-1">Network</button>
+            <button type="button" class="settings-tab" id="settings-tab-security" role="tab" aria-selected="false" aria-controls="settings-security" data-settings-tab="security" tabindex="-1">Security</button>
+          </div>
+
+          <div class="settings-panels">
+            <!-- Profile -->
+            <section class="settings-panel card" id="settings-profile" role="tabpanel" aria-labelledby="settings-tab-profile" data-settings-panel="profile" tabindex="0">
+              <form id="profileForm" class="settings-form" data-settings-form="profile" novalidate>
+                <div class="settings-section-head">
+                  <h2>Profile</h2>
+                  <p class="muted">How your assistant introduces itself and which timezone and locale it uses.</p>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="settingsAssistantName">Assistant name <span class="req" aria-hidden="true">*</span></label>
+                    <input id="settingsAssistantName" type="text" maxlength="60" autocomplete="off" placeholder="Jarvis" aria-describedby="settingsAssistantNameHint">
+                    <p class="hint" id="settingsAssistantNameHint">What should your assistant call itself?</p>
+                  </div>
+                  <div class="field">
+                    <label for="settingsUserName">Your name <span class="optional">optional</span></label>
+                    <input id="settingsUserName" type="text" maxlength="60" autocomplete="off" placeholder="How should it address you?">
+                  </div>
+                  <div class="field">
+                    <label for="settingsTimezone">Timezone <span class="req" aria-hidden="true">*</span></label>
+                    <input id="settingsTimezone" type="text" list="timezoneList" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Europe/London" aria-describedby="settingsTimezoneHint">
+                    <p class="hint" id="settingsTimezoneHint">An IANA timezone name, such as <code>Europe/London</code>.</p>
+                  </div>
+                  <div class="field">
+                    <label for="settingsLocale">Locale <span class="req" aria-hidden="true">*</span></label>
+                    <input id="settingsLocale" type="text" list="localeList" maxlength="20" autocomplete="off" spellcheck="false" placeholder="en-GB">
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save profile</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Provider -->
+            <section class="settings-panel card" id="settings-provider" role="tabpanel" aria-labelledby="settings-tab-provider" data-settings-panel="provider" tabindex="0" hidden>
+              <form id="providerForm" class="settings-form" data-settings-form="provider" novalidate>
+                <div class="settings-section-head">
+                  <h2>AI provider</h2>
+                  <p class="muted">Chat runs through this OpenAI-compatible provider. Changes take effect immediately for new messages.</p>
+                </div>
+                <div class="field-grid">
+                  <div class="field field--wide">
+                    <label for="settingsProviderPreset">Provider preset</label>
+                    <select id="settingsProviderPreset"></select>
+                    <p class="hint">Choosing a preset fills its base URL and default model. Changing preset clears any new API key field; the saved key is removed when you save unless you enter a new one.</p>
+                  </div>
+                  <div class="field field--wide">
+                    <label for="settingsProviderBaseUrl">Base URL <span class="req" aria-hidden="true">*</span></label>
+                    <input id="settingsProviderBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+                  </div>
+                  <div class="field">
+                    <label for="settingsProviderModel">Model <span class="req" aria-hidden="true">*</span></label>
+                    <input id="settingsProviderModel" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Model name">
+                  </div>
+                  <div class="field">
+                    <label for="settingsProviderApiKey">API key</label>
+                    <div class="secret-row">
+                      <input id="settingsProviderApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste a new key">
+                      <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="settingsProviderApiKey" aria-pressed="false">Show</button>
+                    </div>
+                    <p class="hint" id="settingsProviderKeyHint">No key saved.</p>
+                    <label class="check" id="settingsProviderClearWrap">
+                      <input type="checkbox" id="settingsProviderClearKey">
+                      <span>Remove the saved API key</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="test-row">
+                  <button type="button" class="btn btn-secondary" id="settingsProviderTestBtn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                    <span>Test connection</span>
+                  </button>
+                  <div class="test-result" id="settingsProviderTestStatus" role="status" aria-live="polite" hidden></div>
+                </div>
+                <p class="hint test-hint">Testing sends one tiny completion using these values. Leave the API key blank to test with the saved key.</p>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save provider</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Voice -->
+            <section class="settings-panel card" id="settings-voice" role="tabpanel" aria-labelledby="settings-tab-voice" data-settings-panel="voice" tabindex="0" hidden>
+              <form id="voiceForm" class="settings-form" data-settings-form="voice" novalidate>
+                <div class="settings-section-head">
+                  <h2>Voice</h2>
+                  <p class="muted">Speech-to-text and text-to-speech endpoints for voice. Voice is optional; chat works without it.</p>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="toggle-label" for="settingsVoiceEnabled">Enable voice</label>
+                    <p class="hint">The hub exposes <code>/api/stt</code> and <code>/api/tts</code> only when voice is on and configured.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsVoiceEnabled">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Enable voice</span>
+                  </label>
+                </div>
+                <div id="settingsVoiceFields" hidden>
+                  <div class="subsection">
+                    <div class="subsection-title"><h3>Speech-to-text</h3><span class="badge">Transcription</span></div>
+                    <div class="field-grid">
+                      <div class="field field--wide">
+                        <label for="settingsVoiceSttBaseUrl">STT base URL <span class="req" aria-hidden="true">*</span></label>
+                        <input id="settingsVoiceSttBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+                      </div>
+                      <div class="field">
+                        <label for="settingsVoiceSttModel">STT model <span class="req" aria-hidden="true">*</span></label>
+                        <input id="settingsVoiceSttModel" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="whisper-1">
+                      </div>
+                      <div class="field">
+                        <label for="settingsVoiceSttKey">STT API key <span class="optional">optional</span></label>
+                        <div class="secret-row">
+                          <input id="settingsVoiceSttKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste a new key">
+                          <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="settingsVoiceSttKey" aria-pressed="false">Show</button>
+                        </div>
+                        <p class="hint" id="settingsVoiceSttKeyHint">No key saved.</p>
+                        <label class="check" id="settingsVoiceSttClearWrap">
+                          <input type="checkbox" id="settingsVoiceSttClearKey">
+                          <span>Remove the saved STT key</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="subsection">
+                    <div class="subsection-title"><h3>Text-to-speech</h3><span class="badge">Speech</span></div>
+                    <div class="field-grid">
+                      <div class="field field--wide">
+                        <label for="settingsVoiceTtsBaseUrl">TTS base URL <span class="req" aria-hidden="true">*</span></label>
+                        <input id="settingsVoiceTtsBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+                      </div>
+                      <div class="field">
+                        <label for="settingsVoiceTtsModel">TTS model <span class="req" aria-hidden="true">*</span></label>
+                        <input id="settingsVoiceTtsModel" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="tts-1">
+                      </div>
+                      <div class="field">
+                        <label for="settingsVoiceTtsVoice">Voice</label>
+                        <input id="settingsVoiceTtsVoice" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="alloy">
+                      </div>
+                      <div class="field">
+                        <label for="settingsVoiceTtsKey">TTS API key <span class="optional">optional</span></label>
+                        <div class="secret-row">
+                          <input id="settingsVoiceTtsKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste a new key">
+                          <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="settingsVoiceTtsKey" aria-pressed="false">Show</button>
+                        </div>
+                        <p class="hint" id="settingsVoiceTtsKeyHint">No key saved.</p>
+                        <label class="check" id="settingsVoiceTtsClearWrap">
+                          <input type="checkbox" id="settingsVoiceTtsClearKey">
+                          <span>Remove the saved TTS key</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="test-row">
+                    <button type="button" class="btn btn-secondary" id="settingsVoiceTestBtn">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                      <span>Test voice endpoints</span>
+                    </button>
+                    <div class="test-result" id="settingsVoiceTestStatus" role="status" aria-live="polite" hidden></div>
+                  </div>
+                  <p class="hint test-hint">Testing checks the STT and TTS endpoints. Voice needs both endpoints and models to work.</p>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save voice</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Home Assistant -->
+            <section class="settings-panel card" id="settings-home" role="tabpanel" aria-labelledby="settings-tab-home" data-settings-panel="home" tabindex="0" hidden>
+              <form id="haForm" class="settings-form" data-settings-form="home" novalidate>
+                <div class="settings-section-head">
+                  <h2>Home Assistant</h2>
+                  <p class="muted">Connect Home Assistant to see entity states and optionally control ordinary devices. Changes take effect immediately.</p>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="toggle-label" for="settingsHaEnabled">Enable Home Assistant</label>
+                    <p class="hint">The hub needs a reachable URL and a long-lived access token.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsHaEnabled">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Enable Home Assistant</span>
+                  </label>
+                </div>
+                <div id="settingsHaFields" hidden>
+                  <div class="field">
+                    <label for="settingsHaUrl">Home Assistant URL <span class="req" aria-hidden="true">*</span></label>
+                    <input id="settingsHaUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://home-assistant.local:8123">
+                  </div>
+                  <div class="field">
+                    <label for="settingsHaToken">Long-lived access token</label>
+                    <div class="secret-row">
+                      <input id="settingsHaToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste a new token">
+                      <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="settingsHaToken" aria-pressed="false">Show</button>
+                    </div>
+                    <p class="hint" id="settingsHaTokenHint">No token saved.</p>
+                    <label class="check" id="settingsHaClearWrap">
+                      <input type="checkbox" id="settingsHaClearToken">
+                      <span>Remove the saved token</span>
+                    </label>
+                  </div>
+                  <div class="toggle-row toggle-row--nested">
+                    <div>
+                      <label class="toggle-label" for="settingsHaAllowControl">Allow direct control from the HUD</label>
+                      <p class="hint">Off means read-only. When on, the Home tab can call ordinary Home Assistant services. Locks, alarms, cameras, scripts and shell commands stay blocked by the hub; assistant-requested changes still need your approval.</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="settingsHaAllowControl">
+                      <span class="switch-track" aria-hidden="true"></span>
+                      <span class="sr-only">Allow direct control from the HUD</span>
+                    </label>
+                  </div>
+                  <div class="test-row">
+                    <button type="button" class="btn btn-secondary" id="settingsHaTestBtn">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                      <span>Test connection</span>
+                    </button>
+                    <div class="test-result" id="settingsHaTestStatus" role="status" aria-live="polite" hidden></div>
+                  </div>
+                  <p class="hint test-hint">Testing uses the URL above and the token (new or saved). Leave the token blank to test with the saved token.</p>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save Home Assistant</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Agents -->
+            <section class="settings-panel card" id="settings-agent" role="tabpanel" aria-labelledby="settings-tab-agent" data-settings-panel="agent" tabindex="0" hidden>
+              <form id="agentForm" class="settings-form" data-settings-form="agent" novalidate>
+                <div class="settings-section-head">
+                  <h2>Agents</h2>
+                  <p class="muted">Agent runners are external processes you run yourself. They poll this hub for queued tasks using the runner token.</p>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="toggle-label" for="settingsAgentEnabled">Enable agent runners</label>
+                    <p class="hint">When off, the hub refuses new tasks and runner polls. Existing tasks stay visible in the Agents tab.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsAgentEnabled">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Enable agent runners</span>
+                  </label>
+                </div>
+                <div class="subsection">
+                  <div class="subsection-title"><h3>Runner connection</h3><span class="badge" id="settingsRunnerBadge">Not checked</span></div>
+                  <div class="field">
+                    <label for="settingsRunnerUrl">Runner URL</label>
+                    <div class="secret-row">
+                      <input id="settingsRunnerUrl" type="text" class="mono-input" readonly aria-label="Runner URL">
+                      <button type="button" class="btn btn-ghost btn-sm" data-copy-target="settingsRunnerUrl">Copy</button>
+                    </div>
+                    <p class="hint">A remote runner uses this URL with <code>Authorization: Bearer &lt;runner token&gt;</code>.</p>
+                  </div>
+                  <div class="field">
+                    <label for="settingsRunnerToken">Runner token</label>
+                    <div class="secret-row">
+                      <input id="settingsRunnerToken" type="password" class="mono-input" readonly autocomplete="off" spellcheck="false" aria-label="Runner token">
+                      <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="settingsRunnerToken" aria-pressed="false">Show</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-copy-target="settingsRunnerToken">Copy</button>
+                    </div>
+                    <p class="hint" id="settingsRunnerHint">Only give this token to runners you control. The hub token also works for runners, but the runner token can be rotated on its own.</p>
+                  </div>
+                  <p class="runner-status" id="settingsRunnerSeen">Last runner poll: not yet</p>
+                  <div class="form-actions form-actions--between">
+                    <button type="button" class="btn btn-ghost" id="settingsRotateRunnerBtn">Rotate runner token</button>
+                    <span class="hint">Rotating immediately disconnects runners using the old token.</span>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save agent settings</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Add-ons -->
+            <section class="settings-panel card" id="settings-addons" role="tabpanel" aria-labelledby="settings-tab-addons" data-settings-panel="addons" tabindex="0" hidden>
+              <form id="addonsForm" class="settings-form" data-settings-form="addons" novalidate>
+                <div class="settings-section-head">
+                  <h2>Add-ons</h2>
+                  <p class="muted">Choose which companion apps this hub keeps enabled. Add-on packages must be present in the install to be downloadable.</p>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="toggle-label" for="settingsAddonsMobile">Android app <span class="badge" id="settingsAddonsMobileState">checking</span></label>
+                    <p class="hint">Required for the Wear OS app. Pair phones from the Add-ons tab.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsAddonsMobile">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Android app</span>
+                  </label>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="toggle-label" for="settingsAddonsWatch">Wear OS app <span class="badge" id="settingsAddonsWatchState">checking</span></label>
+                    <p class="hint">Works through the paired Android phone. Selecting it also selects the Android app.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsAddonsWatch">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Wear OS app</span>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save add-ons</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Updates -->
+            <section class="settings-panel card" id="settings-updates" role="tabpanel" aria-labelledby="settings-tab-updates" data-settings-panel="updates" tabindex="0" hidden>
+              <form id="updatesForm" class="settings-form" data-settings-form="updates" novalidate>
+                <div class="settings-section-head">
+                  <h2>Updates</h2>
+                  <p class="muted">The hub checks the public GitHub Releases of the repository you choose. Updates are never installed without your confirmation.</p>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="toggle-label" for="settingsUpdatesEnabled">Check for updates</label>
+                    <p class="hint">When off, “Check for updates” explains that update checks are disabled. The hub makes no GitHub request in that case.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsUpdatesEnabled">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Check for updates</span>
+                  </label>
+                </div>
+                <div class="field">
+                  <label for="settingsUpdatesRepo">Update repository <span class="optional">owner/repo</span></label>
+                  <input id="settingsUpdatesRepo" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="owner/repo" aria-describedby="settingsUpdatesRepoHint">
+                  <p class="hint" id="settingsUpdatesRepoHint">The GitHub repository whose Releases publish JARVIS installers and server archives. Format: <code>owner/repo</code>.</p>
+                  <div class="inline-alert inline-alert--warning" id="settingsUpdatesWarn" hidden></div>
+                </div>
+                <div class="info-panel">
+                  <h3>What can be installed automatically</h3>
+                  <ul class="check-list">
+                    <li>On an installed Windows build, the app can download and launch the release installer after you confirm.</li>
+                    <li>On other installs or when no installer asset is available, the update banner links to the GitHub release for manual installation.</li>
+                    <li>Your data folder is kept during updates.</li>
+                  </ul>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save update settings</button>
+                  <button type="button" class="btn btn-ghost" id="settingsCheckUpdatesBtn">Check now</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Network -->
+            <section class="settings-panel card" id="settings-network" role="tabpanel" aria-labelledby="settings-tab-network" data-settings-panel="network" tabindex="0" hidden>
+              <form id="networkForm" class="settings-form" data-settings-form="network" novalidate>
+                <div class="settings-section-head">
+                  <h2>Network</h2>
+                  <p class="muted">Control whether the hub listens only on this computer or on your local network. Changing the bind address or port makes the hub rebind shortly after saving.</p>
+                </div>
+                <div id="networkNotice" class="inline-alert inline-alert--info" role="status" hidden></div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="toggle-label" for="settingsLanToggle">Allow phones and other devices on my network</label>
+                    <p class="hint">On = listen on all network interfaces (0.0.0.0). Off = localhost only (127.0.0.1). Only devices on your network can reach the hub; keep your access token private.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsLanToggle">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Allow phones and other devices on my network</span>
+                  </label>
+                </div>
+                <div class="field">
+                  <label for="settingsNetworkPublicUrl">Hub address <span class="optional">optional</span></label>
+                  <div class="secret-row">
+                    <input id="settingsNetworkPublicUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://your-hub-host:8099" aria-describedby="settingsNetworkPublicUrlHint">
+                    <button type="button" class="btn btn-ghost btn-sm" id="settingsNetworkUseDetectedBtn" hidden>Use detected</button>
+                  </div>
+                  <p class="hint" id="settingsNetworkPublicUrlHint">The address phones and other browsers should use to reach this hub. Leave blank to let the hub derive it from how it is reached. A LAN name or reverse-proxy URL works here.</p>
+                  <div class="lan-suggestions" id="settingsNetworkSuggestions" hidden></div>
+                </div>
+                <div class="inline-alert inline-alert--warning" id="settingsNetworkWarning" hidden></div>
+                <p class="hint" id="settingsNetworkInfo"></p>
+                <details class="advanced">
+                  <summary>Advanced: port</summary>
+                  <div class="field">
+                    <label for="settingsNetworkPort">Hub port</label>
+                    <input id="settingsNetworkPort" type="number" min="1" max="65535" step="1" inputmode="numeric" aria-describedby="settingsNetworkPortHint">
+                    <p class="hint" id="settingsNetworkPortHint">Only change this if you need the hub on a different port. After saving, this page will disconnect if the port changes; open the new address shown in the confirmation or notice.</p>
+                  </div>
+                </details>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save network</button>
+                  <p class="form-status" data-form-status role="status" hidden></p>
+                </div>
+              </form>
+            </section>
+
+            <!-- Security -->
+            <section class="settings-panel card" id="settings-security" role="tabpanel" aria-labelledby="settings-tab-security" data-settings-panel="security" tabindex="0" hidden>
+              <div class="settings-section-head">
+                <h2>Security</h2>
+                <p class="muted">Your hub tokens, session controls and system information. Treat all tokens like passwords.</p>
+              </div>
+
+              <div class="security-block">
+                <h3>Hub access token</h3>
+                <div class="field">
+                  <label for="settingsHubToken">Access token</label>
+                  <div class="secret-row">
+                    <input id="settingsHubToken" type="password" class="mono-input" readonly autocomplete="off" spellcheck="false" aria-label="Hub access token">
+                    <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="settingsHubToken" aria-pressed="false">Show</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-copy-target="settingsHubToken">Copy</button>
+                  </div>
+                  <p class="hint">Use this to sign in to the HUD, pair a phone manually, or call the hub API. Other browsers and paired devices must re-authenticate after you rotate it. This browser is signed in again automatically.</p>
+                </div>
+                <div class="form-actions form-actions--between">
+                  <button type="button" class="btn btn-danger-ghost" id="settingsRotateTokenBtn">Rotate hub token</button>
+                  <span class="hint">Invalidates other sessions and paired devices immediately.</span>
+                </div>
+              </div>
+
+              <div class="security-block">
+                <h3>This browser</h3>
+                <p class="hint">You are signed in with an HttpOnly session cookie that lasts 30 days. Signing out clears it on this browser.</p>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-ghost" id="signOutBtn">Sign out</button>
+                </div>
+              </div>
+
+              <div id="securityStatus" class="form-status" role="status" hidden></div>
+
+              <div class="security-block">
+                <h3>Hub details</h3>
+                <dl class="system-grid">
+                  <div><dt>Version</dt><dd id="settingsSystemVersion">—</dd></div>
+                  <div><dt>Platform</dt><dd id="settingsSystemPlatform">—</dd></div>
+                  <div><dt>Install mode</dt><dd id="settingsSystemMode">—</dd></div>
+                  <div><dt>Companion packages</dt><dd id="settingsSystemAddons">—</dd></div>
+                </dl>
+                <p class="hint">System information is reported by the hub. Installation paths and secrets are not shown here.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirm dialog -->
+  <dialog id="confirmDialog" class="modal" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M12 4l9 16H3L12 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1" fill="currentColor"/></svg>
+        </span>
+        <h2 id="confirmTitle">Confirm</h2>
+      </div>
+      <p id="confirmBody" class="modal-body"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <datalist id="timezoneList">
+    <option value="UTC"></option>
+    <option value="Europe/London"></option>
+    <option value="Europe/Dublin"></option>
+    <option value="Europe/Paris"></option>
+    <option value="Europe/Berlin"></option>
+    <option value="Europe/Madrid"></option>
+    <option value="Europe/Rome"></option>
+    <option value="Europe/Amsterdam"></option>
+    <option value="Europe/Stockholm"></option>
+    <option value="Europe/Warsaw"></option>
+    <option value="America/New_York"></option>
+    <option value="America/Chicago"></option>
+    <option value="America/Denver"></option>
+    <option value="America/Los_Angeles"></option>
+    <option value="America/Toronto"></option>
+    <option value="America/Sao_Paulo"></option>
+    <option value="Africa/Johannesburg"></option>
+    <option value="Asia/Dubai"></option>
+    <option value="Asia/Kolkata"></option>
+    <option value="Asia/Singapore"></option>
+    <option value="Asia/Tokyo"></option>
+    <option value="Asia/Seoul"></option>
+    <option value="Australia/Sydney"></option>
+    <option value="Pacific/Auckland"></option>
+  </datalist>
+  <datalist id="localeList">
+    <option value="en-GB"></option>
+    <option value="en-US"></option>
+    <option value="en-AU"></option>
+    <option value="en-CA"></option>
+    <option value="de-DE"></option>
+    <option value="fr-FR"></option>
+    <option value="es-ES"></option>
+    <option value="it-IT"></option>
+    <option value="pt-BR"></option>
+    <option value="nl-NL"></option>
+    <option value="sv-SE"></option>
+    <option value="pl-PL"></option>
+    <option value="ja-JP"></option>
+    <option value="ko-KR"></option>
+    <option value="zh-CN"></option>
+    <option value="hi-IN"></option>
+  </datalist>
+</body>
+</html>

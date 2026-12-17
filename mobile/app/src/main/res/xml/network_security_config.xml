@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Community edition: the user may point the app at a self-hosted hub on their own LAN over
+    plain HTTP, so cleartext is permitted for the addresses they configure. HTTPS is always
+    used when the configured URL starts with https:// and is recommended wherever available.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

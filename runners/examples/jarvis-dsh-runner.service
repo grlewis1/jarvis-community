@@ -1,0 +1,28 @@
+# Example systemd unit for the optional JARVIS Community DSH runner.
+# Edit User/Group, WorkingDirectory, node path and the env-file path before use.
+#
+# The env file holds JARVIS_HUB_URL and JARVIS_RUNNER_TOKEN (mode 600). It needs no
+# secret values in this unit file. Run as the user whose DSH profile and model
+# credentials are configured; DSH's default workspace root is WorkingDirectory.
+
+[Unit]
+Description=JARVIS Community optional DSH runner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jarvis
+Group=jarvis
+WorkingDirectory=/home/jarvis/workspace
+EnvironmentFile=/etc/jarvis-runner/runner.env
+ExecStart=/usr/bin/node /opt/jarvis-community/runners/dsh-runner.mjs
+Restart=on-failure
+RestartSec=10
+
+# Optional hardening. Adjust or remove if your DSH tools/sandbox need otherwise.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

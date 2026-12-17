@@ -1,0 +1,4 @@
+# Local runner configuration and logs — never commit secrets.
+.env
+runner.env
+*.log

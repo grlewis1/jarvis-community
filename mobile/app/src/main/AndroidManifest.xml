@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- In-app update (2026-12-14): the APK is handed to Android's own installer, which still asks
+         the user to allow installs from JARVIS the first time. No silent install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 17 local network protection: without this, the app's LAN sockets (hub stream,
+         chat, TTS) silently time out even though INTERNET is granted. Requested at runtime. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+    <!-- The wake word listens from the foreground service: that is what keeps the microphone
+         usable once the screen locks and the activity is no longer visible. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Letting the app raise itself when it hears its name is gated on this; Android refuses a
+         background activity start from a service without it. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Android 11+ package visibility: needed to resolve the recogniser and TTS engine. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- In-app update: find Android's package installer even with SideQuest installed. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Jarvis">
+
+        <!-- The downloaded update APK is shared with the system installer and nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Jarvis"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- External links from the hub/watch: jarvis://open/proposals, /actions, /post, /todo -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jarvis" android:host="open" />
+            </intent-filter>
+            <!-- Pairing link from the hub: jarvis://pair?url=<hub>&code=<one-time-code> -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jarvis" android:host="pair" />
+            </intent-filter>
+        </activity>
+
+        <!-- Receives watch questions and relays them to the hub. -->
+        <service
+            android:name=".wear.WearRelayService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/jarvis" />
+            </intent-filter>
+        </service>
+
+        <!-- Holds the hub's notification stream open so alerts arrive without polling, and owns the
+             wake word: it survives the screen locking, which an activity's microphone cannot. -->
+        <service
+            android:name=".notify.HubNotificationService"
+            android:exported="false"
+            android:foregroundServiceType="remoteMessaging|microphone" />
+
+        <!-- Test harness: run a WAV through the on-device wake word engine. -->
+        <service
+            android:name=".wake.WakeWordProbeService"
+            android:exported="true" />
+
+        <!-- Notification buttons: Yes / No / Open, answered without opening the app. -->
+        <receiver
+            android:name=".notify.NotificationActionReceiver"
+            android:exported="false" />
+
+        <!-- The service comes back after a reboot rather than waiting for the app to be opened. -->
+        <receiver android:name=".notify.ServiceHeartbeatReceiver" android:exported="false" />
+
+
+        <!-- Also restart the alert stream after an app update: installing a new APK kills the
+             process, and update-alarms are cleared, so without MY_PACKAGE_REPLACED the phone
+             would sit there with no notifications until the app was next opened by hand. -->
+        <receiver
+            android:name=".notify.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

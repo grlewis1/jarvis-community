@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JARVIS Community — Settings</title>
+<style>
+  :root {
+    --bg: #03060c; --card: #070e19; --line: rgba(125, 249, 255, .22);
+    --cyan: #7df9ff; --blue: #4f8cff; --text: #dbe9f7; --dim: #6b8098; --green: #3ddc97; --amber: #ffb347;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at 50% -10%, #0a1b2e 0%, var(--bg) 60%);
+    color: var(--text); font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif; padding: 26px 22px 40px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .logo {
+    width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%;
+    display: grid; place-items: center; color: var(--cyan); font-size: 18px; flex: none;
+    box-shadow: 0 0 24px rgba(125, 249, 255, .18), inset 0 0 18px rgba(125, 249, 255, .08);
+  }
+  h1 { font-size: 18px; letter-spacing: .16em; margin: 0; font-weight: 600; }
+  .sub { color: var(--dim); font-size: 11px; letter-spacing: .14em; margin-top: 5px; text-transform: uppercase; }
+  .banner { border: 1px solid var(--line); border-radius: 5px; padding: 10px 13px; font-size: 12px; margin-bottom: 14px; }
+  .banner.warn { border-color: rgba(255, 179, 71, .5); color: var(--amber); }
+  .banner.bad { border-color: rgba(255, 92, 138, .55); color: #ff5c8a; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .tab {
+    background: none; border: 1px solid transparent; border-bottom: none; color: var(--dim);
+    padding: 9px 14px; border-radius: 5px 5px 0 0; font: 600 11px "Bahnschrift", sans-serif;
+    letter-spacing: .13em; text-transform: uppercase; cursor: pointer;
+  }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] {
+    color: var(--cyan); background: var(--card); border-color: var(--line);
+    box-shadow: inset 0 -2px 0 var(--cyan);
+  }
+  .panel[hidden] { display: none; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 17px 17px 15px; margin-bottom: 14px; }
+  .card h2 { font-size: 11px; letter-spacing: .18em; color: var(--cyan); margin: 0 0 12px; font-weight: 600; }
+  label { display: block; font-size: 10px; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; margin: 13px 0 6px; }
+  input[type=text], input[type=password], select {
+    width: 100%; background: #040a13; border: 1px solid var(--line); color: var(--text);
+    border-radius: 4px; padding: 9px 10px; font: 12.5px "Consolas", monospace; outline: none;
+  }
+  input[type=text]:focus, input[type=password]:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(125, 249, 255, .14); }
+  select { margin-top: 0; }
+  .row-inline { display: flex; gap: 10px; align-items: stretch; }
+  .row-inline > input { flex: 1; }
+  .check { display: flex; gap: 9px; align-items: center; margin-top: 14px; color: var(--text); font-size: 12.5px; }
+  .check input { accent-color: var(--cyan); width: 15px; height: 15px; }
+  .check label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--text); }
+  .hint { color: var(--dim); font-size: 11.5px; line-height: 1.5; margin-top: 10px; }
+  button {
+    background: rgba(125, 249, 255, .08); color: var(--cyan); border: 1px solid var(--line);
+    border-radius: 4px; padding: 9px 14px; font: 600 11px "Bahnschrift", sans-serif;
+    letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+  }
+  button:hover { background: rgba(125, 249, 255, .16); }
+  button.primary { color: #04121a; background: var(--cyan); border-color: var(--cyan); }
+  button.danger { color: #ff5c8a; border-color: rgba(255, 92, 138, .5); background: rgba(255, 92, 138, .06); }
+  button:disabled { opacity: .4; cursor: default; }
+  .actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 15px; }
+  .status { font: 12px "Consolas", monospace; color: var(--dim); margin-top: 12px; white-space: pre-wrap; line-height: 1.5; }
+  .ok { color: var(--green); } .warn { color: var(--amber); } .bad { color: #ff5c8a; }
+  .pill { display: inline-block; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 10px; letter-spacing: .1em; color: var(--dim); }
+  .rows { display: flex; flex-direction: column; gap: 9px; }
+  .row { border-left: 2px solid var(--line); padding: 2px 0 2px 11px; }
+  .rowlabel { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--dim); }
+  .rowvalue { font: 12.5px "Consolas", monospace; margin-top: 2px; word-break: break-word; }
+  .rowsource { font-size: 10.5px; color: var(--dim); margin-top: 3px; word-break: break-word; }
+  .rowsource::before { content: "source: "; color: var(--blue); }
+  .rowhint { font-size: 10.5px; color: var(--dim); margin-top: 3px; opacity: .85; line-height: 1.45; }
+  .ro { color: var(--amber); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+  footer { color: var(--dim); font-size: 10.5px; letter-spacing: .08em; text-align: center; margin-top: 26px; }
+  code { color: var(--cyan); font-family: "Consolas", monospace; font-size: 11px; }
+  @media (max-width: 640px) { .actions button { flex: 1; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">◉</div>
+      <div>
+        <h1>JARVIS Community</h1>
+        <div class="sub">Desktop shell · settings v2</div>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <nav class="tabs" role="tablist" aria-label="Settings sections">
+      <button class="tab" role="tab" id="tab-connection" aria-controls="panel-connection" aria-selected="true" data-tab="connection">Connection</button>
+      <button class="tab" role="tab" id="tab-house" aria-controls="panel-house" aria-selected="false" data-tab="house">The House</button>
+      <button class="tab" role="tab" id="tab-skills" aria-controls="panel-skills" aria-selected="false" data-tab="skills">Skills</button>
+      <button class="tab" role="tab" id="tab-notifications" aria-controls="panel-notifications" aria-selected="false" data-tab="notifications">Notifications</button>
+      <button class="tab" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="false" data-tab="app">This App</button>
+    </nav>
+
+    <!-- CONNECTION ------------------------------------------------------------------------------>
+    <section class="panel" id="panel-connection" role="tabpanel" aria-labelledby="tab-connection">
+      <div class="card">
+        <h2>CONNECTION</h2>
+        <label for="hubUrl">Hub URL</label>
+        <input id="hubUrl" type="text" spellcheck="false" placeholder="http://127.0.0.1:8099" />
+        <div class="check">
+          <input id="autoSignIn" type="checkbox" />
+          <label for="autoSignIn">Sign in automatically with the stored token at launch</label>
+        </div>
+        <div class="actions">
+          <button class="primary" id="saveConnection" type="button">Save</button>
+          <button id="openCenter" type="button">Open Command Center</button>
+        </div>
+        <div class="status" id="connectionMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>HUB TOKEN · WINDOWS CREDENTIAL MANAGER</h2>
+        <div class="status" id="tokenStatus">Loading…</div>
+        <label for="tokenInput">Replace token (write-only: stored, never displayed again)</label>
+        <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="paste the hub token" />
+        <div class="actions">
+          <button class="primary" id="saveToken" type="button">Save &amp; sign in</button>
+          <button id="signIn" type="button">Sign in now</button>
+          <button id="signOut" type="button">Sign out</button>
+          <button class="danger" id="forgetToken" type="button">Forget token</button>
+        </div>
+        <div class="hint">
+          Stored as the generic credential <code id="tokenTarget">JarvisCommunity/hub-token</code>,
+          encrypted at rest by Windows DPAPI. The token is never written to <code>settings.json</code>,
+          logs, exports or this page — only its presence, length and where it came from are shown.
+          Any non-empty token is accepted; no token is read from any file.
+        </div>
+        <div class="status" id="tokenMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>EFFECTIVE VALUES &amp; PROVENANCE</h2>
+        <div class="rows" id="rowsConnection"></div>
+      </div>
+    </section>
+
+    <!-- THE HOUSE ------------------------------------------------------------------------------>
+    <section class="panel" id="panel-house" role="tabpanel" aria-labelledby="tab-house" hidden>
+      <div class="card">
+        <h2>THE HOUSE <span class="ro">read-only</span></h2>
+        <div class="rows" id="rowsHouse"></div>
+        <div class="hint">
+          The House (persona, models, budgets, memory) lives on the hub. This shell shows the
+          effective values it can verify plus their provenance; it does not pretend to control them.
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS --------------------------------------------------------------------------------->
+    <section class="panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+      <div class="card">
+        <h2>SKILLS <span class="ro">read-only</span></h2>
+        <div class="rows" id="rowsSkills"></div>
+        <div class="hint">
+          Skills are owned and executed by the hub. The hub does not expose per-skill toggles to the
+          desktop shell yet, so this tab reports what the hub advertises instead of showing fake
+          switches.
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -------------------------------------------------------------------------->
+    <section class="panel" id="panel-notifications" role="tabpanel" aria-labelledby="tab-notifications" hidden>
+      <div class="card">
+        <h2>NOTIFICATIONS <span class="ro">read-only</span></h2>
+        <div class="rows" id="rowsNotifications"></div>
+        <div class="hint">
+          Native toasts are owned by this shell; quiet hours and minimum tier are not exposed by the
+          hub yet, so they are summarised rather than editable.
+        </div>
+      </div>
+    </section>
+
+    <!-- THIS APP ------------------------------------------------------------------------------->
+    <section class="panel" id="panel-app" role="tabpanel" aria-labelledby="tab-app" hidden>
+      <div class="card">
+        <h2>THIS APP</h2>
+        <div class="check">
+          <input id="startWithWindows" type="checkbox" />
+          <label for="startWithWindows">Start JARVIS Community with Windows (optional, off by default)</label>
+        </div>
+        <div class="check">
+          <input id="closeToTray" type="checkbox" />
+          <label for="closeToTray">Close button hides to tray (off = X quits JARVIS Community completely)</label>
+        </div>
+        <label for="hotkey">Global hotkey (applies on next launch)</label>
+        <select id="hotkey">
+          <option value="Ctrl+Shift+J">Ctrl+Shift+J</option>
+          <option value="Ctrl+Alt+J">Ctrl+Alt+J</option>
+          <option value="Ctrl+Shift+K">Ctrl+Shift+K</option>
+          <option value="Ctrl+Shift+Space">Ctrl+Shift+Space</option>
+          <option value="Ctrl+Alt+Space">Ctrl+Alt+Space</option>
+        </select>
+        <div class="actions">
+          <button class="primary" id="saveApp" type="button">Save</button>
+        </div>
+        <div class="status" id="appMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>EFFECTIVE VALUES &amp; PROVENANCE</h2>
+        <div class="rows" id="rowsApp"></div>
+      </div>
+
+      <div class="card">
+        <h2>UPDATES</h2>
+        <div class="status">This desktop shell does not update itself.</div>
+        <div class="hint">
+          Update the hub from the hub's own update UI. For a newer desktop build, install the release
+          package from wherever you downloaded this app. This shell never contacts an update server.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>CONFIG FILE</h2>
+        <div class="status" id="configPath">—</div>
+        <div class="status" id="configState">—</div>
+        <label for="importPath">Import file (a config export — secrets are refused)</label>
+        <div class="row-inline">
+          <input id="importPath" type="text" spellcheck="false" />
+        </div>
+        <div class="actions">
+          <button id="exportConfig" type="button">Export config</button>
+          <button id="importConfig" type="button">Import config</button>
+          <button class="danger" id="resetConfig" type="button">Reset to defaults</button>
+        </div>
+        <div class="hint">
+          Exports are atomic JSON with the schema version and client preferences only — no token,
+          no secret fields. Import rejects any document carrying a secret, backs up the current file
+          first, and applies atomically. Reset restores defaults and leaves the stored token in
+          Credential Manager (use “Forget token” for that).
+        </div>
+        <div class="status" id="configMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>DIAGNOSTICS</h2>
+        <div class="actions">
+          <button id="saveDiag" type="button">Save diagnostics</button>
+          <button id="openLog" type="button">Open log folder</button>
+        </div>
+        <div class="hint">
+          Diagnostics contain versions, config flags, token presence/source and the log tail — never
+          the token. The self-test (<code>--self-test</code>) runs without WebView2.
+        </div>
+        <div class="status" id="diagMsg"></div>
+      </div>
+    </section>
+
+    <footer>JARVIS Community · desktop shell <span id="ver">—</span></footer>
+  </div>
+
+<script>
+(() => {
+  const invoke = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args || {});
+  const $ = (id) => document.getElementById(id);
+  let cfg = null;
+
+  const msg = (id, text, cls) => {
+    const node = $(id);
+    if (!node) return;
+    node.textContent = text || '';
+    node.className = 'status ' + (cls || '');
+  };
+
+  const activate = (name) => {
+    document.querySelectorAll('.tab').forEach((tab) => {
+      const selected = tab.dataset.tab === name;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+    });
+    document.querySelectorAll('.panel').forEach((panel) => {
+      panel.hidden = panel.id !== 'panel-' + name;
+    });
+  };
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => activate(tab.dataset.tab));
+  });
+
+  // Rows are created with DOM nodes (textContent) so config values can never inject markup.
+  const renderRows = (container, rows, extra) => {
+    container.replaceChildren();
+    const all = [...(rows || []), ...(extra || [])];
+    for (const row of all) {
+      const wrap = document.createElement('div');
+      wrap.className = 'row';
+      const label = document.createElement('div');
+      label.className = 'rowlabel';
+      label.textContent = row.label || '';
+      const value = document.createElement('div');
+      value.className = 'rowvalue';
+      value.textContent = row.value || '';
+      const source = document.createElement('div');
+      source.className = 'rowsource';
+      source.textContent = row.source || '';
+      wrap.append(label, value, source);
+      if (row.hint) {
+        const hint = document.createElement('div');
+        hint.className = 'rowhint';
+        hint.textContent = row.hint;
+        wrap.append(hint);
+      }
+      container.append(wrap);
+    }
+    if (!all.length) {
+      const empty = document.createElement('div');
+      empty.className = 'status';
+      empty.textContent = 'No values reported.';
+      container.append(empty);
+    }
+  };
+
+  const paint = (next) => {
+    cfg = next;
+    $('hubUrl').value = (cfg.form && cfg.form.hubUrl) || '';
+    $('autoSignIn').checked = !!(cfg.form && cfg.form.autoSignIn);
+    $('startWithWindows').checked = !!(cfg.form && cfg.form.startWithWindows);
+    $('closeToTray').checked = !!(cfg.form && cfg.form.closeToTray);
+    $('hotkey').value = (cfg.form && cfg.form.hotkey) || 'Ctrl+Shift+J';
+
+    const banner = $('banner');
+    if (cfg.configState && cfg.configState !== 'ok') {
+      banner.hidden = false;
+      banner.className = 'banner ' + (cfg.configState === 'corrupt-defaults' ? 'bad' : 'warn');
+      banner.textContent = cfg.configStateText || cfg.configState;
+    } else {
+      banner.hidden = true;
+      banner.textContent = '';
+    }
+
+    const token = cfg.token || {};
+    $('tokenStatus').textContent =
+      (token.present ? 'present · ' + token.length + ' chars' : 'missing') +
+      '\nstore    ' + (token.backend || '—') +
+      '\ntarget   ' + (token.target || 'JarvisCommunity/hub-token') +
+      '\nsource   ' + (token.source || '—') +
+      (token.error ? '\nwarning  ' + token.error : '');
+    if ($('tokenTarget')) $('tokenTarget').textContent = token.target || 'JarvisCommunity/hub-token';
+    $('tokenInput').value = '';
+
+    const sections = cfg.sections || {};
+    renderRows($('rowsConnection'), sections.connection);
+    renderRows($('rowsHouse'), sections.house);
+    renderRows($('rowsSkills'), sections.skills);
+    renderRows($('rowsNotifications'), sections.notifications);
+    renderRows($('rowsApp'), sections.app);
+
+    $('configPath').textContent = 'file     ' + (cfg.configFile || '—');
+    $('configState').textContent = 'schema   v' + (cfg.schemaVersion || '?') + ' · ' + (cfg.configStateText || '—');
+    const paths = cfg.paths || {};
+    $('importPath').value = paths.export || '';
+    $('ver').textContent = (cfg.appVersion || '?') + ' · tauri ' + (cfg.tauriVersion || '?');
+  };
+
+  const hubRows = (info) => {
+    const rows = [];
+    const live = 'hub GET /api/capabilities (live)';
+    if (info && info.ok) {
+      rows.push({ label: 'Hub version', value: info.hubVersion || 'not reported', source: live });
+      rows.push({ label: 'Hub API level', value: String(info.api != null ? info.api : 'not reported'), source: live });
+      rows.push({ label: 'Advertised features', value: Array.isArray(info.features) && info.features.length ? info.features.join(', ') : 'none reported', source: live });
+      rows.push({ label: 'Client recorded', value: info.client || 'not recorded', source: live });
+    } else {
+      rows.push({ label: 'Hub capabilities', value: 'unreachable — ' + ((info && info.error) || 'no answer'), source: live });
+    }
+    return rows;
+  };
+
+  const features = (info) => (info && info.ok && Array.isArray(info.features)) ? info.features.map(String) : [];
+
+  const refreshHub = async () => {
+    let info = null;
+    try { info = await invoke('get_hub_info'); } catch (e) { info = { ok: false, error: String(e) }; }
+    if (!cfg) return;
+    renderRows($('rowsHouse'), cfg.sections.house, hubRows(info));
+    const all = features(info);
+    const skillLike = all.filter((f) => /skill|tool|mcp|desk/i.test(f));
+    renderRows($('rowsSkills'), cfg.sections.skills, [{
+      label: 'Hub-advertised skill/tool features',
+      value: all.length
+        ? (skillLike.length ? skillLike.join(', ') : 'none reported (' + all.length + ' features total)')
+        : 'hub unreachable — not reported',
+      source: 'hub GET /api/capabilities (live)'
+    }]);
+    const notifLike = all.filter((f) => /notif|toast|approval|quiet/i.test(f));
+    renderRows($('rowsNotifications'), cfg.sections.notifications, [{
+      label: 'Hub-advertised notification features',
+      value: all.length
+        ? (notifLike.length ? notifLike.join(', ') : 'none reported (' + all.length + ' features total)')
+        : 'hub unreachable — not reported',
+      source: 'hub GET /api/capabilities (live)'
+    }]);
+  };
+
+  const refresh = async () => {
+    try {
+      paint(await invoke('get_config'));
+    } catch (e) {
+      $('tokenStatus').textContent = 'Could not read config: ' + e;
+      return;
+    }
+    refreshHub();
+  };
+
+  // The two editable forms share one save path: every field is always sent.
+  const saveAll = async (statusId) => {
+    if (!cfg) { msg(statusId, 'Still loading the current settings — try again in a moment.', 'warn'); return; }
+    try {
+      await invoke('save_config', {
+        hubUrl: $('hubUrl').value.trim(),
+        autoSignIn: $('autoSignIn').checked,
+        closeToTray: $('closeToTray').checked,
+        startWithWindows: $('startWithWindows').checked,
+        hotkey: $('hotkey').value
+      });
+      msg(statusId, 'Saved. Use “Sign in now” or “Open Command Center” to load the hub.', 'ok');
+      refresh();
+    } catch (e) {
+      msg(statusId, 'Save failed: ' + e, 'bad');
+    }
+  };
+  $('saveConnection').addEventListener('click', () => saveAll('connectionMsg'));
+  $('saveApp').addEventListener('click', () => saveAll('appMsg'));
+
+  $('saveToken').addEventListener('click', async () => {
+    const token = $('tokenInput').value.trim();
+    if (!token) { msg('tokenMsg', 'Paste the token first — nothing was stored.', 'bad'); return; }
+    try {
+      // Save the connection form here too, so pasting a URL + token and pressing this one
+      // button signs in against the URL the user just typed.
+      await invoke('save_config', {
+        hubUrl: $('hubUrl').value.trim(),
+        autoSignIn: $('autoSignIn').checked,
+        closeToTray: $('closeToTray').checked,
+        startWithWindows: $('startWithWindows').checked,
+        hotkey: $('hotkey').value
+      });
+    } catch (e) {
+      msg('tokenMsg', 'Could not save the hub URL/settings: ' + e, 'bad');
+      return;
+    }
+    try {
+      const result = await invoke('save_token', { token });
+      $('tokenInput').value = '';
+      if (result && result.signedIn) {
+        msg('tokenMsg', 'Token stored in Credential Manager and the session signed in.', 'ok');
+      } else {
+        msg('tokenMsg', 'Token stored in Credential Manager, but sign-in failed: ' + ((result && result.signInError) || 'unknown error'), 'warn');
+      }
+      refresh();
+    } catch (e) {
+      msg('tokenMsg', 'Could not store the token: ' + e, 'bad');
+    }
+  });
+
+  $('signIn').addEventListener('click', async () => {
+    try { await invoke('sign_in'); msg('tokenMsg', 'Signed in — the Command Center is using the hub session.', 'ok'); }
+    catch (e) { msg('tokenMsg', 'Sign-in failed: ' + e, 'bad'); }
+    refresh();
+  });
+
+  $('signOut').addEventListener('click', async () => {
+    try { await invoke('sign_out'); msg('tokenMsg', 'Signed out: session and marker cleared. The stored token was kept.', 'ok'); }
+    catch (e) { msg('tokenMsg', 'Sign-out failed: ' + e, 'bad'); }
+    refresh();
+  });
+
+  $('forgetToken').addEventListener('click', async () => {
+    if (!window.confirm('Delete the hub token from Windows Credential Manager and sign out?')) return;
+    try {
+      await invoke('forget_token');
+      msg('tokenMsg', 'Token deleted from Credential Manager and the session cleared.', 'ok');
+    } catch (e) {
+      msg('tokenMsg', 'Could not delete the token: ' + e, 'bad');
+    }
+    $('tokenInput').value = '';
+    refresh();
+  });
+
+  $('openCenter').addEventListener('click', async () => {
+    try { await invoke('open_command_center'); msg('connectionMsg', 'Opened the Command Center.', 'ok'); }
+    catch (e) { msg('connectionMsg', 'Could not open: ' + e, 'bad'); }
+  });
+
+  $('exportConfig').addEventListener('click', async () => {
+    try {
+      const result = await invoke('export_config');
+      msg('configMsg', 'Exported (no secrets) to ' + (result && result.path ? result.path : 'settings-export.json') + '.', 'ok');
+      refresh();
+    } catch (e) { msg('configMsg', 'Export failed: ' + e, 'bad'); }
+  });
+
+  $('importConfig').addEventListener('click', async () => {
+    const path = $('importPath').value.trim();
+    if (!path) { msg('configMsg', 'Give the path of an exported settings file first.', 'bad'); return; }
+    if (!window.confirm('Import settings from ' + path + '? The current file is backed up first.')) return;
+    try {
+      const result = await invoke('import_config', { path });
+      msg('configMsg', 'Imported (schema v' + ((result && result.schemaVersion) || '?') + '). Hub URL: ' + ((result && result.hubUrl) || '—') + '.', 'ok');
+      refresh();
+    } catch (e) { msg('configMsg', 'Import refused: ' + e, 'bad'); }
+  });
+
+  $('resetConfig').addEventListener('click', async () => {
+    if (!window.confirm('Reset all client settings to defaults? The stored hub token is kept.')) return;
+    try {
+      await invoke('reset_config');
+      msg('configMsg', 'Reset to defaults. The stored token was left in Credential Manager.', 'ok');
+      refresh();
+    } catch (e) { msg('configMsg', 'Reset failed: ' + e, 'bad'); }
+  });
+
+  $('saveDiag').addEventListener('click', async () => {
+    try {
+      const path = await invoke('save_diagnostics_now');
+      msg('diagMsg', 'Diagnostics written to ' + path + '.', 'ok');
+    } catch (e) { msg('diagMsg', 'Could not save diagnostics: ' + e, 'bad'); }
+  });
+  $('openLog').addEventListener('click', async () => {
+    try { await invoke('open_log_folder'); } catch (e) { msg('diagMsg', 'Could not open the log folder: ' + e, 'bad'); }
+  });
+
+  activate('connection');
+  refresh();
+})();
+</script>
+</body>
+</html>

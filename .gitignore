@@ -1,0 +1,52 @@
+# Local / private — never commit
+GITHUB-DETAILS.local.env
+.env
+.env.*
+!.env.example
+.audit/
+dist/
+release/
+*.log
+
+# Secrets / credentials / signing material
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets.properties
+local.properties
+.npmrc
+
+# Dependencies and generated output
+node_modules/
+npm-debug.log*
+build/
+out/
+target/
+.gradle/
+.kotlin/
+.npm-cache/
+__pycache__/
+*.pyc
+installer/stage/
+installer/server-stage/
+installer/portable-stage/
+installer/cache/
+
+# Local runtime data
+data/
+runtime/
+state/
+backups/
+*.sqlite
+*.sqlite-*
+*.jsonl
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

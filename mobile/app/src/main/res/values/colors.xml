@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher adaptive-icon background: near-black with a navy lift, matching the HUD. -->
+    <color name="ic_launcher_background">#071019</color>
+</resources>

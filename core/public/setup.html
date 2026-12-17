@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05080f">
+  <meta name="description" content="First-run setup for your self-hosted J.A.R.V.I.S. Community Edition hub.">
+  <title>Set up · J.A.R.V.I.S. Community Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a12'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2358d7ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2358d7ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/setup.css">
+  <script src="/vendor/qrcode.js" defer></script>
+  <script src="/setup.js" defer></script>
+</head>
+<body class="setup-page">
+  <a class="skip-link" href="#wizard">Skip to setup</a>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <main class="setup-shell">
+    <aside class="setup-aside" aria-label="About J.A.R.V.I.S. Community Edition">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="reactorGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#bff4ff" stop-opacity=".95"/>
+              <stop offset="45%" stop-color="#58d7ff" stop-opacity=".85"/>
+              <stop offset="100%" stop-color="#58d7ff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="reactorRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#8be9ff"/>
+              <stop offset="55%" stop-color="#58d7ff"/>
+              <stop offset="100%" stop-color="#7f8cff"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(127,140,255,.22)" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="23" fill="none" stroke="url(#reactorRing)" stroke-width="2.5" stroke-dasharray="34 8 12 8"/>
+          <circle cx="32" cy="32" r="13" fill="url(#reactorGlow)" opacity=".65"/>
+          <circle cx="32" cy="32" r="9" fill="none" stroke="rgba(191,244,255,.85)" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="4" fill="#d9f9ff"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">J.A.R.V.I.S.</span>
+          <span class="brand-edition">Community Edition</span>
+        </div>
+      </div>
+
+      <div class="aside-copy">
+        <p class="eyebrow">Self-hosted · private by design</p>
+        <h1>Your own J.A.R.V.I.S.<br><span class="grad-text">On your hardware.</span></h1>
+        <p class="lead">A calm, capable assistant that talks to the AI provider you choose, keeps its data in your hub's folder, and only connects to what you enable.</p>
+      </div>
+
+      <ul class="feature-list">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 4v5c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V7l7-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Offline-first interface.</strong> No CDNs, no external fonts, no third-party scripts. This page only talks to your hub.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.8a3.5 3.5 0 017 0V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>
+          <span><strong>Keys stay on the hub.</strong> Provider keys, Home Assistant tokens and runner credentials are never baked into this page.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0114.9-4M20 12a8 8 0 01-14.9 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.6 4.6V8h-3.4M5.4 19.4V16H8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Optional by default.</strong> Voice, Home Assistant and agent runners stay off until you turn them on.</span>
+        </li>
+      </ul>
+
+      <p class="aside-foot">Hub setup only takes a few minutes. Everything can be changed later in Settings.</p>
+    </aside>
+
+    <section class="wizard-wrap" id="wizard" aria-label="First-run setup">
+
+      <div id="setupLoading" class="card gate" role="status" aria-live="polite">
+        <div class="gate-spinner" aria-hidden="true"></div>
+        <h2>Checking your hub</h2>
+        <p class="muted">Looking for an unconfigured J.A.R.V.I.S. instance…</p>
+      </div>
+
+      <div id="loadError" class="card gate" hidden>
+        <p class="eyebrow danger-text">Connection problem</p>
+        <h2>We couldn't reach the hub</h2>
+        <p class="muted" id="loadErrorText">Make sure the hub is still running, then try again.</p>
+        <div class="gate-actions">
+          <button type="button" class="btn btn-primary" id="retryLoadBtn">Try again</button>
+          <a class="btn btn-ghost" href="/">Reload page</a>
+        </div>
+      </div>
+
+      <div id="setupBlocked" class="card gate" hidden>
+        <span class="gate-icon gate-icon--ok" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <p class="eyebrow">Already configured</p>
+        <h2>This hub is ready to use</h2>
+        <p class="muted" id="blockedMessage">First-run setup has already been completed. Open the app and sign in with your access token.</p>
+        <div class="gate-actions">
+          <a class="btn btn-primary" href="/">Open J.A.R.V.I.S.</a>
+          <a class="btn btn-ghost" href="/login">Sign in</a>
+        </div>
+      </div>
+
+      <div id="setupGate" class="card gate" hidden>
+        <span class="gate-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.8a3.5 3.5 0 017 0V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>
+        </span>
+        <p class="eyebrow">Protected setup</p>
+        <h2>Enter your setup code</h2>
+        <p class="muted">This hub requires the one-time setup code printed in the hub console or installer window. Installer links that include <code>?code=…</code> fill this in automatically.</p>
+        <form id="gateForm" class="gate-form" novalidate>
+          <div class="field">
+            <label for="gateCodeInput">Setup code</label>
+            <input id="gateCodeInput" name="setupCode" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the code from the console" aria-describedby="gateCodeHint" required>
+            <p class="hint" id="gateCodeHint">The code is only needed until setup finishes, then it is removed from the hub.</p>
+          </div>
+          <div class="form-alert" id="gateError" role="alert" hidden></div>
+          <button type="submit" class="btn btn-primary btn-block" id="gateSubmitBtn">Unlock setup</button>
+        </form>
+      </div>
+
+      <div id="setupWizard" class="card wizard-card" hidden>
+        <header class="wizard-head">
+          <div class="wizard-topline">
+            <div>
+              <p class="eyebrow" id="wizardEyebrow">First-run setup</p>
+              <h2 class="wizard-title">Set up your hub</h2>
+            </div>
+            <span class="step-counter" id="stepCounter">Step 1 of 8</span>
+          </div>
+          <nav class="stepper-nav" aria-label="Setup progress">
+            <ol class="stepper" id="stepperList"></ol>
+          </nav>
+          <div class="progress" id="progressBar" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1">
+            <span class="progress-fill" id="progressFill"></span>
+          </div>
+        </header>
+
+        <form id="wizardForm" novalidate>
+          <!-- 1 · Profile -->
+          <fieldset class="step" data-step="0" aria-labelledby="step-title-profile">
+            <legend class="sr-only">Profile</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 1 · Profile</p>
+              <h2 id="step-title-profile" tabindex="-1">Make it yours</h2>
+              <p class="muted">Give your assistant a name and set the timezone and locale it uses for dates, reminders and replies.</p>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="profileAssistantName">Assistant name <span class="req" aria-hidden="true">*</span></label>
+                <input id="profileAssistantName" name="assistantName" type="text" maxlength="60" autocomplete="off" placeholder="Jarvis" aria-describedby="assistantNameHint">
+                <p class="hint" id="assistantNameHint">What should it call itself? You can use any name you like.</p>
+              </div>
+              <div class="field">
+                <label for="profileUserName">Your name <span class="optional">optional</span></label>
+                <input id="profileUserName" name="userName" type="text" maxlength="60" autocomplete="off" placeholder="How should it address you?" aria-describedby="userNameHint">
+                <p class="hint" id="userNameHint">Used in conversation. Leave blank if you'd rather not share it.</p>
+              </div>
+              <div class="field">
+                <label for="profileTimezone">Timezone <span class="req" aria-hidden="true">*</span></label>
+                <input id="profileTimezone" name="timezone" type="text" list="timezoneList" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Europe/London" aria-describedby="timezoneHint">
+                <p class="hint" id="timezoneHint">An IANA timezone name, such as <code>Europe/London</code> or <code>America/New_York</code>.</p>
+              </div>
+              <div class="field">
+                <label for="profileLocale">Locale <span class="req" aria-hidden="true">*</span></label>
+                <input id="profileLocale" name="locale" type="text" list="localeList" maxlength="20" autocomplete="off" spellcheck="false" placeholder="en-GB" aria-describedby="localeHint">
+                <p class="hint" id="localeHint">Language and formatting locale, such as <code>en-GB</code> or <code>de-DE</code>.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 2 · AI provider -->
+          <fieldset class="step" data-step="1" aria-labelledby="step-title-provider" hidden>
+            <legend class="sr-only">AI provider</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 2 · AI provider</p>
+              <h2 id="step-title-provider" tabindex="-1">Connect your AI</h2>
+              <p class="muted">Pick a provider preset, or point the hub at any OpenAI-compatible endpoint. The provider is required — chat runs through it.</p>
+            </div>
+            <div class="field">
+              <span class="field-label" id="presetGroupLabel">Provider preset</span>
+              <div class="preset-grid" id="presetList" role="radiogroup" aria-labelledby="presetGroupLabel"></div>
+            </div>
+            <div class="field-grid">
+              <div class="field field--wide">
+                <label for="providerBaseUrl">Base URL <span class="req" aria-hidden="true">*</span></label>
+                <input id="providerBaseUrl" name="providerBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1" aria-describedby="providerBaseUrlHint">
+                <p class="hint" id="providerBaseUrlHint">The OpenAI-compatible base URL, usually ending in <code>/v1</code>.</p>
+              </div>
+              <div class="field">
+                <label for="providerModel">Model <span class="req" aria-hidden="true">*</span></label>
+                <input id="providerModel" name="providerModel" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Model name" aria-describedby="providerModelHint">
+                <p class="hint" id="providerModelHint">The exact model identifier your provider expects.</p>
+              </div>
+              <div class="field">
+                <label for="providerApiKey">API key <span class="optional" id="providerKeyTag">optional</span></label>
+                <div class="secret-row">
+                  <input id="providerApiKey" name="providerApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste your key" aria-describedby="providerKeyHint">
+                  <button type="button" class="btn btn-ghost btn-sm reveal-btn" data-reveal-target="providerApiKey" aria-pressed="false">Show</button>
+                </div>
+                <p class="hint" id="providerKeyHint">Stored on the hub and never shown to this page again. Local endpoints usually don't need a key.</p>
+              </div>
+            </div>
+            <div class="test-row">
+              <button type="button" class="btn btn-secondary" id="providerTestBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                <span>Test connection</span>
+              </button>
+              <div class="test-result" id="providerTestStatus" role="status" aria-live="polite" hidden></div>
+            </div>
+            <p class="hint test-hint">Testing is optional but recommended. A successful test sends one tiny completion through the provider.</p>
+          </fieldset>
+
+          <!-- 3 · Voice -->
+          <fieldset class="step" data-step="2" aria-labelledby="step-title-voice" hidden>
+            <legend class="sr-only">Voice</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 3 · Voice <span class="badge badge--optional">Optional</span></p>
+              <h2 id="step-title-voice" tabindex="-1">Add a voice</h2>
+              <p class="muted">Connect speech-to-text and text-to-speech endpoints if you want to talk with your assistant. Not interested? Leave this off or skip it — chat still works.</p>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <label class="toggle-label" for="voiceEnabled">Enable voice</label>
+                <p class="hint">You can turn this on later in Settings → Voice.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="voiceEnabled" name="voiceEnabled">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="sr-only">Enable voice</span>
+              </label>
+            </div>
+            <div id="voiceFields" hidden>
+              <div class="subsection">
+                <div class="subsection-title">
+                  <h3>Speech-to-text</h3>
+                  <span class="badge">Transcription</span>
+                </div>
+                <div class="field-grid">
+                  <div class="field field--wide">
+                    <label for="voiceSttBaseUrl">STT base URL</label>
+                    <input id="voiceSttBaseUrl" name="voiceSttBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+                  </div>
+                  <div class="field">
+                    <label for="voiceSttModel">STT model</label>
+                    <input id="voiceSttModel" name="voiceSttModel" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="whisper-1">
+                  </div>
+                  <div class="field">
+                    <label for="voiceSttApiKey">STT API key <span class="optional">optional</span></label>
+                    <div class="secret-row">
+                      <input id="voiceSttApiKey" name="voiceSttApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste key (if required)">
+                      <button type="button" class="btn btn-ghost btn-sm reveal-btn" data-reveal-target="voiceSttApiKey" aria-pressed="false">Show</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="subsection">
+                <div class="subsection-title">
+                  <h3>Text-to-speech</h3>
+                  <span class="badge">Speech</span>
+                </div>
+                <div class="field-grid">
+                  <div class="field field--wide">
+                    <label for="voiceTtsBaseUrl">TTS base URL</label>
+                    <input id="voiceTtsBaseUrl" name="voiceTtsBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+                  </div>
+                  <div class="field">
+                    <label for="voiceTtsModel">TTS model</label>
+                    <input id="voiceTtsModel" name="voiceTtsModel" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="tts-1">
+                  </div>
+                  <div class="field">
+                    <label for="voiceTtsVoice">Voice</label>
+                    <input id="voiceTtsVoice" name="voiceTtsVoice" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="alloy">
+                  </div>
+                  <div class="field">
+                    <label for="voiceTtsApiKey">TTS API key <span class="optional">optional</span></label>
+                    <div class="secret-row">
+                      <input id="voiceTtsApiKey" name="voiceTtsApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste key (if required)">
+                      <button type="button" class="btn btn-ghost btn-sm reveal-btn" data-reveal-target="voiceTtsApiKey" aria-pressed="false">Show</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="test-row">
+                <button type="button" class="btn btn-secondary" id="voiceTestBtn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  <span>Test voice endpoints</span>
+                </button>
+                <div class="test-result" id="voiceTestStatus" role="status" aria-live="polite" hidden></div>
+              </div>
+              <p class="hint test-hint">Testing checks the endpoints and models you entered. You can enable voice without testing, but it needs both STT and TTS configured.</p>
+            </div>
+          </fieldset>
+
+          <!-- 4 · Home Assistant -->
+          <fieldset class="step" data-step="3" aria-labelledby="step-title-home" hidden>
+            <legend class="sr-only">Home Assistant</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 4 · Home Assistant <span class="badge badge--optional">Optional</span></p>
+              <h2 id="step-title-home" tabindex="-1">Connect your home</h2>
+              <p class="muted">Link Home Assistant to see entity states and, if you allow it, control ordinary devices from the Home tab. Read-only is always the safer default.</p>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <label class="toggle-label" for="haEnabled">Enable Home Assistant</label>
+                <p class="hint">You'll need your Home Assistant URL and a long-lived access token.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="haEnabled" name="haEnabled">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="sr-only">Enable Home Assistant</span>
+              </label>
+            </div>
+            <div id="haFields" hidden>
+              <div class="field-grid">
+                <div class="field field--wide">
+                  <label for="haUrl">Home Assistant URL <span class="req" aria-hidden="true">*</span></label>
+                  <input id="haUrl" name="haUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://home-assistant.local:8123" aria-describedby="haUrlHint">
+                  <p class="hint" id="haUrlHint">The address of your Home Assistant instance, reachable from this hub.</p>
+                </div>
+                <div class="field field--wide">
+                  <label for="haToken">Long-lived access token <span class="req" aria-hidden="true">*</span></label>
+                  <div class="secret-row">
+                    <input id="haToken" name="haToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste a long-lived access token" aria-describedby="haTokenHint">
+                    <button type="button" class="btn btn-ghost btn-sm reveal-btn" data-reveal-target="haToken" aria-pressed="false">Show</button>
+                  </div>
+                  <p class="hint" id="haTokenHint">Create one in Home Assistant under your profile → Security → Long-lived access tokens. It is stored only on the hub.</p>
+                </div>
+              </div>
+              <div class="toggle-row toggle-row--nested">
+                <div>
+                  <label class="toggle-label" for="haAllowControl">Allow direct control from the HUD</label>
+                  <p class="hint">Off means read-only. When on, this HUD can call ordinary Home Assistant services. Locks, alarms, cameras, scripts and shell commands stay blocked by the hub; assistant-requested changes still need your approval.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="haAllowControl" name="haAllowControl">
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Allow direct control from the HUD</span>
+                </label>
+              </div>
+              <div class="test-row">
+                <button type="button" class="btn btn-secondary" id="haTestBtn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  <span>Test connection</span>
+                </button>
+                <div class="test-result" id="haTestStatus" role="status" aria-live="polite" hidden></div>
+              </div>
+            </div>
+            <p class="hint test-hint">Skipping this step leaves Home Assistant disconnected. You can set it up later in Settings → Home Assistant.</p>
+          </fieldset>
+
+          <!-- 5 · Agents -->
+          <fieldset class="step" data-step="4" aria-labelledby="step-title-agent" hidden>
+            <legend class="sr-only">Agent runners</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 5 · Agent runners <span class="badge badge--optional">Optional</span></p>
+              <h2 id="step-title-agent" tabindex="-1">Delegate to an agent</h2>
+              <p class="muted">Agent runners let J.A.R.V.I.S. queue longer tasks for a separate runner process on a computer you control.</p>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <label class="toggle-label" for="agentEnabled">Enable agent runners</label>
+                <p class="hint">You can turn this on later in Settings → Agents.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="agentEnabled" name="agentEnabled">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="sr-only">Enable agent runners</span>
+              </label>
+            </div>
+            <div class="info-panel">
+              <h3>How runners connect</h3>
+              <ul class="check-list">
+                <li>When setup finishes, the hub generates a <strong>runner token</strong> for you.</li>
+                <li>On the runner machine, point the runner at this hub's <code>/api/agent/tasks</code> URL with that token.</li>
+                <li>Tasks you create in the Agents tab wait in a queue until a runner claims them.</li>
+                <li>This edition has no interactive shell approval; the hub never grants runners interactive command approval.</li>
+              </ul>
+              <p class="hint">Enable agents only if you intend to run a runner you trust. You'll find the runner URL and token in the Agents tab and in Settings.</p>
+            </div>
+          </fieldset>
+
+          <!-- 6 · Add-ons and network -->
+          <fieldset class="step" data-step="5" aria-labelledby="step-title-addons" hidden>
+            <legend class="sr-only">Add-ons and network</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 6 · Add-ons &amp; network</p>
+              <h2 id="step-title-addons" tabindex="-1">Companion apps &amp; network</h2>
+              <p class="muted">Choose optional Android and Wear OS companion apps, and decide how other devices on your network reach this hub.</p>
+            </div>
+
+            <div class="subsection">
+              <div class="subsection-title">
+                <h3>Add-ons</h3>
+                <span class="badge">Optional</span>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <label class="toggle-label" for="addonMobile">Android app <span class="badge" id="addonMobileState">checking…</span></label>
+                  <p class="hint">Chat, notifications and approvals on your phone.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="addonMobile" name="addonMobile">
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Include Android app</span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <label class="toggle-label" for="addonWatch">Wear OS app <span class="badge" id="addonWatchState">checking…</span></label>
+                  <p class="hint">The watch app works through your paired Android phone.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="addonWatch" name="addonWatch">
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Include Wear OS app</span>
+                </label>
+              </div>
+              <p class="hint" id="addonPresenceHint">APK download links appear in the app only when the package is present in this install.</p>
+            </div>
+
+            <div class="subsection">
+              <div class="subsection-title">
+                <h3>Network access</h3>
+                <span class="badge" id="setupPortBadge">Port —</span>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <label class="toggle-label" for="setupLanToggle">Allow phones and other devices on my network</label>
+                  <p class="hint" id="setupLanHint">When on, the hub listens on all network interfaces instead of only this computer. Only devices on your network can reach it; keep your access token private.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="setupLanToggle" name="setupLanToggle">
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Allow phones and other devices on my network</span>
+                </label>
+              </div>
+              <div class="field">
+                <label for="setupPublicUrl">Hub address <span class="optional">optional</span></label>
+                <div class="secret-row">
+                  <input id="setupPublicUrl" name="setupPublicUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://your-hub-host:8099" aria-describedby="setupPublicUrlHint">
+                  <button type="button" class="btn btn-ghost btn-sm" id="setupUseDetectedBtn" hidden>Use detected</button>
+                </div>
+                <p class="hint" id="setupPublicUrlHint">The address phones and other browsers should use to reach this hub. Leave blank to have the hub detect it. A reverse-proxy or LAN name works here.</p>
+                <div class="lan-suggestions" id="setupLanSuggestions" hidden></div>
+              </div>
+              <div class="inline-alert inline-alert--warning" id="setupNetworkWarning" hidden></div>
+              <p class="hint" id="setupNetworkInfo"></p>
+            </div>
+          </fieldset>
+
+          <!-- 7 · Updates -->
+          <fieldset class="step" data-step="6" aria-labelledby="step-title-updates" hidden>
+            <legend class="sr-only">Updates</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 7 · Updates</p>
+              <h2 id="step-title-updates" tabindex="-1">Stay up to date</h2>
+              <p class="muted">Point the hub at a GitHub repository to check its public Releases for new versions. This is optional; you can add it later.</p>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <label class="toggle-label" for="updatesEnabled">Check for updates</label>
+                <p class="hint">The hub asks GitHub for the latest release when you choose “Check for updates”.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="updatesEnabled" name="updatesEnabled">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="sr-only">Check for updates</span>
+              </label>
+            </div>
+            <div class="field" id="updatesRepoField">
+              <label for="updatesRepo">Update repository <span class="optional" id="updatesRepoTag">owner/repo</span></label>
+              <input id="updatesRepo" name="updatesRepo" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="owner/repo" aria-describedby="updatesRepoHint">
+              <p class="hint" id="updatesRepoHint">The GitHub repository whose Releases publish JARVIS installers and server archives. Format: <code>owner/repo</code>.</p>
+            </div>
+            <div class="inline-alert inline-alert--warning" id="updatesWarn" hidden></div>
+            <div class="info-panel">
+              <h3>How updates behave</h3>
+              <ul class="check-list">
+                <li>A banner appears in the app when a newer version is available, with a link to the GitHub release.</li>
+                <li>On an installed Windows build, the app can download and launch the release installer after you confirm. Other installs get manual instructions.</li>
+                <li>Your data folder is kept during updates. Updates are never installed without your confirmation.</li>
+              </ul>
+            </div>
+          </fieldset>
+
+          <!-- 8 · Review -->
+          <fieldset class="step" data-step="7" aria-labelledby="step-title-review" hidden>
+            <legend class="sr-only">Review and finish</legend>
+            <div class="form-alert" data-step-alert role="alert" hidden></div>
+            <div class="step-head">
+              <p class="eyebrow">Step 8 · Review</p>
+              <h2 id="step-title-review" tabindex="-1">Review &amp; finish</h2>
+              <p class="muted">Check the essentials below. You can change any of this later in Settings.</p>
+            </div>
+            <div class="review-list" id="reviewList"></div>
+            <div class="form-alert" id="finishError" role="alert" tabindex="-1" hidden></div>
+            <div class="info-panel info-panel--quiet">
+              <h3>What happens when you finish</h3>
+              <ul class="check-list">
+                <li>The hub saves your configuration, generates its access token and runner token, and removes the setup code.</li>
+                <li>The next screen shows your hub URL and tokens. You can view the tokens again later in Settings.</li>
+                <li>If you changed the hub's network binding, it may restart its listener for a moment.</li>
+              </ul>
+            </div>
+          </fieldset>
+
+          <footer class="wizard-footer">
+            <button type="button" class="btn btn-ghost" id="backBtn">Back</button>
+            <div class="wizard-footer-end">
+              <button type="button" class="btn btn-quiet" id="skipBtn" hidden>Skip for now</button>
+              <button type="submit" class="btn btn-primary" id="nextBtn"><span id="nextLabel">Continue</span></button>
+            </div>
+          </footer>
+        </form>
+        <p class="wizard-footnote">Setup code and secrets are sent only to this hub. Nothing is loaded from the internet.</p>
+      </div>
+
+      <!-- Finish screen -->
+      <section id="setupDone" class="card done-card" aria-labelledby="doneTitle" hidden>
+        <div class="done-hero">
+          <span class="done-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div>
+            <p class="eyebrow">Setup complete <span class="badge" id="doneVersion">v0.1.0</span></p>
+            <h2 id="doneTitle">J.A.R.V.I.S. is ready</h2>
+            <p class="muted">Your hub is configured and the setup code has been removed. Save the tokens below somewhere safe.</p>
+          </div>
+        </div>
+
+        <div class="done-grid">
+          <div class="done-main">
+            <div class="credential-block">
+              <div class="credential-head">
+                <h3>Hub address</h3>
+                <a class="btn btn-primary" id="openAppBtn" href="/">Open J.A.R.V.I.S.</a>
+              </div>
+              <div class="secret-row">
+                <input id="doneHubUrl" class="mono-input" type="text" readonly aria-label="Hub address" value="">
+                <button type="button" class="btn btn-ghost btn-sm" data-copy-target="doneHubUrl">Copy</button>
+              </div>
+              <p class="hint">If this address differs from the one you used for setup, sign in there again with your access token.</p>
+            </div>
+
+            <div class="credential-block">
+              <div class="credential-head">
+                <h3>Hub access token</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="doneToken" aria-pressed="false">Show</button>
+              </div>
+              <div class="secret-row">
+                <input id="doneToken" class="mono-input" type="password" readonly autocomplete="off" spellcheck="false" aria-label="Hub access token" value="">
+                <button type="button" class="btn btn-ghost btn-sm" data-copy-target="doneToken">Copy</button>
+              </div>
+              <p class="hint">Use this to sign in on a browser or pair a device manually. You can view it again in Settings → Security.</p>
+            </div>
+
+            <div class="credential-block">
+              <div class="credential-head">
+                <h3>Runner token</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-reveal-target="doneRunnerToken" aria-pressed="false">Show</button>
+              </div>
+              <div class="secret-row">
+                <input id="doneRunnerToken" class="mono-input" type="password" readonly autocomplete="off" spellcheck="false" aria-label="Runner token" value="">
+                <button type="button" class="btn btn-ghost btn-sm" data-copy-target="doneRunnerToken">Copy</button>
+              </div>
+              <p class="hint" id="doneRunnerHint">Agent runners use this token with the hub's <code>/api/agent/tasks</code> endpoint.</p>
+            </div>
+
+            <div class="credential-block" id="doneAddonsBlock">
+              <h3>Companion apps</h3>
+              <div id="doneAddons" class="addon-links"></div>
+              <p class="hint">Pair a phone from the Add-ons tab after signing in. Manual pairing uses this hub's address and access token.</p>
+            </div>
+          </div>
+
+          <aside class="done-side">
+            <div class="qr-panel" id="doneQrPanel">
+              <h3>Open on your phone</h3>
+              <div class="qr-frame" id="doneQrFrame">
+                <div id="doneQr" class="qr-host"></div>
+              </div>
+              <p class="hint" id="doneQrHint">Scan to open this hub's address on a device on the same network.</p>
+            </div>
+            <div class="info-panel info-panel--quiet">
+              <h3>Next steps</h3>
+              <ul class="check-list">
+                <li>Sign in to the app and say hello.</li>
+                <li>Pair a phone in Add-ons if you selected the Android app.</li>
+                <li>Adjust providers, voice, Home Assistant or updates any time in Settings.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <datalist id="timezoneList">
+    <option value="UTC"></option>
+    <option value="Europe/London"></option>
+    <option value="Europe/Dublin"></option>
+    <option value="Europe/Paris"></option>
+    <option value="Europe/Berlin"></option>
+    <option value="Europe/Madrid"></option>
+    <option value="Europe/Rome"></option>
+    <option value="Europe/Amsterdam"></option>
+    <option value="Europe/Stockholm"></option>
+    <option value="Europe/Warsaw"></option>
+    <option value="America/New_York"></option>
+    <option value="America/Chicago"></option>
+    <option value="America/Denver"></option>
+    <option value="America/Los_Angeles"></option>
+    <option value="America/Toronto"></option>
+    <option value="America/Sao_Paulo"></option>
+    <option value="Africa/Johannesburg"></option>
+    <option value="Asia/Dubai"></option>
+    <option value="Asia/Kolkata"></option>
+    <option value="Asia/Singapore"></option>
+    <option value="Asia/Tokyo"></option>
+    <option value="Asia/Seoul"></option>
+    <option value="Australia/Sydney"></option>
+    <option value="Pacific/Auckland"></option>
+  </datalist>
+  <datalist id="localeList">
+    <option value="en-GB"></option>
+    <option value="en-US"></option>
+    <option value="en-AU"></option>
+    <option value="en-CA"></option>
+    <option value="de-DE"></option>
+    <option value="fr-FR"></option>
+    <option value="es-ES"></option>
+    <option value="it-IT"></option>
+    <option value="pt-BR"></option>
+    <option value="nl-NL"></option>
+    <option value="sv-SE"></option>
+    <option value="pl-PL"></option>
+    <option value="ja-JP"></option>
+    <option value="ko-KR"></option>
+    <option value="zh-CN"></option>
+    <option value="hi-IN"></option>
+  </datalist>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

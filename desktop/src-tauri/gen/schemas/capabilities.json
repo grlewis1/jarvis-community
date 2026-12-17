@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Local windows only: the settings page may read/save client config and trigger sign-in. The remote hub page has no capability and therefore no native IPC.","local":true,"windows":["settings"],"permissions":["core:default"]}}

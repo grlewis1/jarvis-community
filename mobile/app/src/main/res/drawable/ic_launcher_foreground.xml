@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JARVIS launcher mark: the HUD's hexagon core, cyan on the house's near-black.
+     Adaptive foreground: 108x108 with the mark inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft glow: one wide, low-alpha stroke behind the mark. -->
+    <path
+        android:pathData="M54,24 L80,39 L80,69 L54,84 L28,69 L28,39 Z"
+        android:strokeColor="#2E7DF9FF"
+        android:strokeWidth="7"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- The hexagon. -->
+    <path
+        android:pathData="M54,24 L80,39 L80,69 L54,84 L28,69 L28,39 Z"
+        android:strokeColor="#FF7DF9FF"
+        android:strokeWidth="2.4"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- The core ring. -->
+    <path
+        android:pathData="M65.5,54 A11.5,11.5 0 1,1 42.5,54 A11.5,11.5 0 1,1 65.5,54"
+        android:strokeColor="#997DF9FF"
+        android:strokeWidth="1.8"
+        android:fillColor="#00000000" />
+
+    <!-- The core. -->
+    <path
+        android:pathData="M57.6,54 A3.6,3.6 0 1,1 50.4,54 A3.6,3.6 0 1,1 57.6,54"
+        android:fillColor="#FF7DF9FF" />
+</vector>
