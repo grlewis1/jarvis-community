@@ -147,6 +147,15 @@ stays untouched.
 | 6.5 | GitHub release preparation | scripts/workflow | dry-run | Filled GitHub details; release creation commands tested |
 | 6.6 | Final live-Jarvis integrity | `.audit/live-baseline.json` | re-hash comparison | Baseline unchanged |
 
+### Phase 7 — Self-maintenance and guarded releases (in progress, post-0.1.0)
+| Job | Goal | Files | Verify | Acceptance |
+|---|---|---|---|---|
+| 7.1 | Guarded Check/Verify/Publish gate | `scripts/jarvis-maintain.ps1`, `scripts/build-desktop.ps1`, `scripts/build-mobile.ps1`, `scripts/publish-release.mjs` | `-Action Check`; `-Action Verify`; `-Action Publish -DryRun` | tests/rebuild/audit run; Publish refuses without `-ConfirmRelease`, existing tags and existing Releases |
+| 7.2 | Maintainer instructions and skill | `AGENTS.md`, `.dsh/skills/jarvis-maintenance/SKILL.md`, `docs/MAINTAINING.md` | skill appears in DSH catalog; policy readback | Jarvis knows the working copy, boundaries, Check/Verify/Publish flow |
+| 7.3 | CI and push guard | `.github/workflows/ci.yml`, `.githooks/pre-push` | CI run green; hook blocks direct push | Tests run on Linux/Windows; accidental direct pushes blocked |
+| 7.4 | Dedicated maintainer checkout | `jarvis-community-maintainer` (local only) | gate Check/Verify in checkout | Separate from live JARVIS; live install untouched; local secrets gitignored |
+| 7.5 | Live Jarvis access and verification | DSH user/workspace skills; workspace AGENTS; local GitHub token | skill catalog + agent smoke test | Live Jarvis can work in the checkout but only publishes on explicit request |
+
 ## Gates
 
 - **G1 (core):** `node core/tests/hub.test.mjs` green; provider/HA/agent/update flows shown; no
@@ -158,8 +167,10 @@ stays untouched.
   verified if Docker is available (currently unavailable here).
 - **G4 (audit):** source, installer, server ZIP, APKs and Git history scanned with private owner
   patterns; zero true hits; manual review signed off. No live Jarvis hash changes.
-- **G5 (release):** GitHub details filled; repo created; artifacts attached to a release; friend
-  download test. — blocked on owner details.
+- **G5 (release):** GitHub details filled; repo public; MIT licence; Release v0.1.0 with all
+  six assets; homepage live; live HUD update check returned `ok:true`. — achieved 2026-12-17.
+- **G6 (maintenance):** Maintainer gate passes Check and Verify; dry-run Publish passes; CI
+  green; live JARVIS install untouched; no release can happen without `-ConfirmRelease`.
 
 ## Risks
 
@@ -191,8 +202,10 @@ stays untouched.
 
 ## Next job
 
-Owner action: finish the remaining manual acceptance (phone/watch hardware, desktop tray/
-hotkey, interactive installer pages, LAN access on a Private/Domain profile, real DSH,
-automatic update apply, code signing). The public repository, homepage, MIT licence and
-Release v0.1.0 are live; clean-VM PC/Linux/Docker install paths and the HUD update check
-against the public release have been verified (see `docs/AUDIT.md` and private `vm-tests`).
+Job 7.5: verify live Jarvis can use the maintainer checkout and skill. Owner action remains
+finishing manual acceptance (phone/watch hardware, desktop tray/hotkey, interactive
+installer pages, LAN access on a Private/Domain profile, real DSH, automatic update apply,
+code signing). The public repository, homepage, MIT licence and Release v0.1.0 are live;
+clean-VM PC/Linux/Docker install paths and the HUD update check against the public release
+have been verified (see `docs/AUDIT.md` and private `vm-tests`). Future owner-requested
+releases use the Phase 7 gate and do not touch the live JARVIS install.

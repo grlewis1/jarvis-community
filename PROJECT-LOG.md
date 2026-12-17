@@ -168,3 +168,25 @@ Updated: 2026-12-17 11:36
 - **Unverified:** automatic installer apply, physical devices, real DSH, interactive
   installer pages, LAN access on a Private/Domain profile, desktop tray/hotkey, code signing.
 - **Next:** owner manual acceptance; no remaining build/publishing work in this environment.
+
+### 2026-12-17 16:00 — Phase 7: guarded self-maintenance setup
+- **Did:** Added `scripts/jarvis-maintain.ps1` (Check/Verify/Publish), `build-desktop.ps1`,
+  `build-mobile.ps1`, `publish-release.mjs`; root `AGENTS.md`, maintainer skill (repo,
+  workspace and user DSH roots), `docs/MAINTAINING.md`, CI workflow and pre-push hook.
+  Renamed the product runner doc from `docs/AGENTS.md` to `docs/AGENT-RUNNERS.md` to stop it
+  being loaded as agent policy. Installed the maintainer skill in the live DSH user root and
+  added a short global DSH note. Live JARVIS code/data was not edited.
+- **Evidence:** `-Action Check`: core 13/13, runner 8/8, desktop 34 passed + 1 ignored,
+  source audit 194 files/0 findings. `-Action Verify` completed with exit 0: full rebuild of
+  desktop, Android/Wear, installer, server and portable; source + artifact audit 1,127
+  files/0 findings (1 vendor PEM suppression); `dist/SHA256SUMS.txt` matched all six assets.
+  The rebuilt HUD exe contains no owner profile/checkout path after Rust
+  `--remap-path-prefix` (owner-handle and profile-path byte-string counts were 0).
+- **Fixes during setup:** use the workspace `CARGO_HOME` (`.cargo-home`), workspace Gradle
+  home (`.gradle-home`) + `--no-daemon`, restart Cargo with path remapping, and allow
+  Check/Verify to run on uncommitted work while real Publish still requires a clean tree.
+- **Unverified at this entry:** actual Publish, CI run, separate maintainer checkout, and a
+  live JARVIS skill smoke test. The v0.1.0 Release tag/assets were not changed.
+- **Next:** commit/push the setup, create and verify `jarvis-community-maintainer`, then
+  test the Publish guard and CI.
+- **Status:** partial

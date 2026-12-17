@@ -122,7 +122,7 @@ may be slower or unavailable; JARVIS will report the failure and keep chat state
 Agent tasks are **not** sent to your chat provider by the hub. They are executed by an
 agent runner you configure separately. The bundled DSH runner uses the DSH installation
 and model profiles on the runner machine. If you want agent work to use a particular
-provider, configure that in DSH (or your own runner). See [Agents](AGENTS.md).
+provider, configure that in DSH (or your own runner). See [Agents](AGENT-RUNNERS.md).
 
 ## Provider compatibility and limits
 

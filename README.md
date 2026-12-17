@@ -106,7 +106,7 @@ Use the manual hub URL/token settings if a QR pairing link does not open the app
 Agent work is optional. Setup can enable the queue and generate a runner token and
 endpoint. A runner can live on any machine that can reach the hub. The included DSH
 runner uses that machine's own DSH installation and model configuration. Other
-implementations can follow the polling protocol. See [Agents](docs/AGENTS.md),
+implementations can follow the polling protocol. See [Agents](docs/AGENT-RUNNERS.md),
 [the external runner protocol](runners/EXTERNAL-RUNNER-PROTOCOL.md) and
 [runners](runners/README.md).
 
@@ -150,7 +150,8 @@ network. This build is not a hardened multi-tenant service.
 - [AI providers](docs/AI-PROVIDERS.md)
 - [Home Assistant](docs/HOME-ASSISTANT.md)
 - [Phone and watch](docs/MOBILE-WATCH.md)
-- [Agents and runners](docs/AGENTS.md)
+- [Agents and runners](docs/AGENT-RUNNERS.md)
+- [Maintaining and releasing](docs/MAINTAINING.md)
 - [Updates and rollback](docs/UPDATES.md)
 - [Security and privacy](docs/SECURITY-PRIVACY.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Guarded maintainer policy.
+#
+# Direct pushes from a maintainer checkout are blocked. Publishing is only
+# allowed through scripts/jarvis-maintain.ps1 -Action Publish -ConfirmRelease,
+# which sets JARVIS_RELEASE_APPROVED=1 after Verify and after the owner has
+# explicitly asked for a release. Do not set that variable by hand.
+if [ "${JARVIS_RELEASE_APPROVED:-}" != "1" ]; then
+  echo "Blocked: direct git push is disabled for maintainer work." >&2
+  echo "Use: powershell -ExecutionPolicy Bypass -File scripts/jarvis-maintain.ps1 -Action Publish -ConfirmRelease -ReleaseNotesFile .audit/release-notes.md" >&2
+  echo "Only after the owner has explicitly asked for a release." >&2
+  exit 1
+fi
+exit 0

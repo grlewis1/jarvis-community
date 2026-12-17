@@ -101,7 +101,7 @@ the hub; you can change most settings later in **Settings**. Key points:
   off by default. When enabled it is limited to ordinary reversible services; chat
   requests are approval-gated.
 - **Agent runners** — optional. Enable them, then copy the generated runner token and
-  hub URL into a runner on any machine. See [Agents](AGENTS.md).
+  hub URL into a runner on any machine. See [Agents](AGENT-RUNNERS.md).
 - **Add-ons** — enable the phone/watch packages that are present. Download and pairing
   are in the HUD's **Add-ons** panel.
 - **Network & updates** — set a GitHub `owner/repo` to enable **Check for updates**.

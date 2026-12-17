@@ -72,7 +72,7 @@ Enable to create the agent task queue. The hub generates a **runner token** and 
 the endpoint. Copy both into a runner on any machine that can reach the hub. The DSH
 runner is included; any other runner that follows
 [the protocol](../runners/EXTERNAL-RUNNER-PROTOCOL.md) can connect. Runners execute code
-under their own account — only connect machines you trust. See [Agents](AGENTS.md).
+under their own account — only connect machines you trust. See [Agents](AGENT-RUNNERS.md).
 
 ### 6. Add-ons
 

@@ -214,6 +214,24 @@ from `main` / `docs`); it documents capabilities and limits in plain language.
    test. No formal threat model review by a third party. The app is a single-owner test
    build, not a hardened multi-user service.
 
+## Maintainer tooling added after v0.1.0
+
+The guarded maintainer workflow in [MAINTAINING.md](MAINTAINING.md) was added to `main`
+after the v0.1.0 Release was published; it is not part of the v0.1.0 release assets. On
+2026-12-17 the maintainer gate's full local `Verify` rebuilt the desktop HUD, both APKs,
+installer, server ZIP and portable ZIP from the then-current tree and passed:
+
+- core 13/13, runner 8/8, desktop 34 passed + 1 ignored;
+- source audit: 194 files, 0 findings;
+- full source + artifact audit: 1,127 files, 0 findings (1 vendor PEM parser false
+  positive suppressed);
+- the rebuilt desktop executable was checked for owner paths after Rust
+  `--remap-path-prefix` was applied; the release tag and assets were left unchanged.
+
+`Verify` and `Publish` delete and recreate `dist/`, so any later release must be built and
+audited again with the gate. Default no-GitHub-change checks use `-Action Check`; the
+guarded publishing path is documented in [MAINTAINING.md](MAINTAINING.md).
+
 ## Before sharing with friends
 
 - Complete the remaining manual acceptance in [MANUAL-TEST.md](MANUAL-TEST.md), especially
