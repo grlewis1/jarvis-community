@@ -230,7 +230,11 @@ installer, server ZIP and portable ZIP from the then-current tree and passed:
 
 `Verify` and `Publish` delete and recreate `dist/`, so any later release must be built and
 audited again with the gate. Default no-GitHub-change checks use `-Action Check`; the
-guarded publishing path is documented in [MAINTAINING.md](MAINTAINING.md).
+guarded publishing path is documented in [MAINTAINING.md](MAINTAINING.md). The GitHub
+Actions CI run for the setup commit passed on Linux and Windows (core and runner tests plus
+ShellCheck), and the Pages build succeeded. The pre-push guard and the `Publish` action were
+tested: publishing without `-ConfirmRelease` was refused, and a dry-run refused to move the
+existing `v0.1.0` tag.
 
 ## Before sharing with friends
 

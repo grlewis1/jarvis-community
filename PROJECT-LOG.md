@@ -190,3 +190,26 @@ Updated: 2026-12-17 11:36
 - **Next:** commit/push the setup, create and verify `jarvis-community-maintainer`, then
   test the Publish guard and CI.
 - **Status:** partial
+
+### 2026-12-17 16:20 — Phase 7 rollout verified
+- **Did:** After the previous token was revoked (HTTP 401), a replacement was supplied; the
+  setup commit `924423e` was pushed to `main` and CI started. Created the dedicated
+  `jarvis-community-maintainer` checkout with its own gitignored `.audit` signing/audit
+  material, local GitHub details, build caches and push guard. Ran both gates there and
+  checked the existing live agent runner/hub. No new version or Release was created and the
+  live JARVIS code/data was not edited.
+- **Evidence:** CI run 50098119933 completed `success` (Linux + Windows core/runner tests,
+  ShellCheck); Pages build succeeded. In the maintainer checkout: `-Action Check` passed
+  (core 13/13, runner 8/8, desktop 34 passed + 1 ignored, source audit 194 files/0 findings);
+  `-Action Verify` passed (full rebuild; 1,127 files/0 findings; six assets + checksums).
+  DSH's skill catalog now lists `jarvis-maintenance`; the live agent runner heartbeat at
+  16:15:10Z showed pid 30688, ACP up, one session, and the hub health endpoint returned 200.
+  Guard tests: `-Action Publish` without `-ConfirmRelease` exited 1 before building;
+  `publish-release.mjs --dry-run` refused to move the existing `v0.1.0` tag.
+- **Unverified:** a real live JARVIS task using the skill end-to-end, an actual newer-version
+  Publish/auto-update apply, and execution of the POSIX pre-push hook in this sandbox (its
+  `sh.exe` is blocked; direct pushes also lack stored Git credentials and the gate is the
+  only publish path). Owner manual acceptance items remain.
+- **Next:** owner asks Jarvis for a first real maintenance task (preferably small); release
+  only on an explicit request via `-Action Publish -ConfirmRelease`.
+- **Status:** done for setup; live smoke pending
