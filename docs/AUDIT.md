@@ -2,6 +2,7 @@
 
 Date: 2026-12-17 (Europe/London)
 Build: JARVIS Community 0.1.0
+Licence: MIT (third-party components retain their own licences)
 
 This report records what was actually checked for this test build and what remains
 unverified. It is not a security certification or legal compliance review.
@@ -37,7 +38,7 @@ owner handle still fails. The repository name is not named here; it is in
 - generated stage/caches and `.audit` are deliberately excluded from the repo.
 
 **Result: PASS — 0 owner-pattern or credential-shape findings** after extracting and
-scanning **1,110 files** (includes 183 source files, both APK trees,
+scanning **1,116 files** (includes 185 source files, both APK trees,
 the server archive, the portable archive and installer/stage payloads). One generic match
 was suppressed after review: the bundled Node.js binary contains the literal PEM header
 text used by its TLS parser (`-----BEGIN … PRIVATE KEY-----`); it is a parser constant in a
@@ -178,7 +179,8 @@ Built files (see `dist/SHA256SUMS.txt`):
 - `SHA256SUMS.txt` covers all five release files.
 
 The Android APKs' versionCode/size/SHA metadata matches the source artifact and
-`mobile/dist/android.json`.
+`mobile/dist/android.json`. The public landing page is `docs/index.html` (GitHub Pages
+from `main` / `docs`); it documents capabilities and limits in plain language.
 
 ## What was NOT verified (important)
 
@@ -200,12 +202,12 @@ The Android APKs' versionCode/size/SHA metadata matches the source artifact and
 5. **Real DSH and real external runners.** Runner tests use a fake DSH. DSH headless
    execution and POSIX process-group cancellation were not run; systemd/Task Scheduler
    examples are unverified. `DSH` is not bundled.
-6. **Real GitHub update/release.** Update check/download/checksum logic is tested with a
-   mock GitHub service and a mock installer; the no-repo/private path returns a clear
-   message. The owner has created the repository, but it is not readable without auth
-   (appears private) and no push/Release has been completed; so a real public release,
-   the HUD update check, and Windows auto-update against GitHub remain untested. A public
-   repo is required for unauthenticated update checks.
+6. **Real GitHub update/release.** The repository is public and Release **v0.1.0** is
+   published with all five assets and `SHA256SUMS.txt`. Update check/download/checksum
+   logic was tested with a mock GitHub service and a mock installer, and the HUD's
+   update-check endpoint was exercised against the live release after publication. The
+   automatic installer apply path was not run end-to-end. A public repo and published
+   Release are required for unauthenticated update checks.
 7. **Code signing.** Windows installer/exe and mobile APKs are unsigned (community debug
    key for mobile). SmartScreen will warn; no production code signing.
 8. **Security review limits.** The audit is pattern/artifact based, not a penetration
@@ -217,10 +219,9 @@ The Android APKs' versionCode/size/SHA metadata matches the source artifact and
 - Complete the remaining manual acceptance in [MANUAL-TEST.md](MANUAL-TEST.md), especially
   a real phone + watch pair, tray/hotkey desktop behavior, real DSH if offered, the
   interactive installer pages, and a LAN server on a Private/Domain network.
-- Push the prepared commit/tag to the repository the owner created, publish the Release
-  with all five assets and `SHA256SUMS.txt`, and make the repo public for **Check for
-  updates**. Fill/confirm the remaining `GITHUB-DETAILS.local.env` fields; no release
-  exists as of this report and the repository appears private.
+- The repository is public under the MIT licence, Release **v0.1.0** is the update source,
+  and the homepage is served from this tree's `docs/index.html` via GitHub Pages. Future
+  releases must attach all five assets and `SHA256SUMS.txt` with a matching version tag.
 - Keep the private mobile signing key (under the ignored project `.audit/` folder) backed
   up; without it, future APK updates will not install over this build.
 - Do not distribute the `.audit` folder, `GITHUB-DETAILS.local.env`, the owner's old

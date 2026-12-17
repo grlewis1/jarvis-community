@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS Community Edition — self-hosted personal AI assistant</title>
+  <meta name="description" content="JARVIS Community Edition is a self-hosted personal AI assistant for Windows and Linux with bring-your-own models, optional Home Assistant, Android/Wear add-ons, desktop HUD and agent runners.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07131f">
+  <link rel="canonical" href="https://grlewis1.github.io/jarvis-community/">
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #07131f;
+      --bg2: #0b1b2b;
+      --panel: rgba(14, 33, 52, .82);
+      --panel-solid: #0e2236;
+      --ink: #eaf4ff;
+      --muted: #9db2c9;
+      --line: rgba(141, 190, 242, .18);
+      --line-strong: rgba(141, 190, 242, .34);
+      --accent: #72e4f7;
+      --accent2: #9b9cff;
+      --ok: #6ee7a8;
+      --warn: #f6c86b;
+      --bad: #ff8e9e;
+      --shadow: 0 22px 70px rgba(0, 0, 0, .38);
+      --max: 1160px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f8fc;
+        --bg2: #e8f2fb;
+        --panel: rgba(255, 255, 255, .86);
+        --panel-solid: #ffffff;
+        --ink: #0d2236;
+        --muted: #50677e;
+        --line: rgba(17, 75, 123, .14);
+        --line-strong: rgba(17, 75, 123, .28);
+        --accent: #087e9c;
+        --accent2: #5452d8;
+        --ok: #087a4d;
+        --warn: #9a6200;
+        --bad: #b4263c;
+        --shadow: 0 22px 70px rgba(30, 71, 110, .12);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(114, 228, 247, .13), transparent 65%),
+        radial-gradient(800px 500px at 5% 5%, rgba(155, 156, 255, .13), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg2) 45%, var(--bg));
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.62;
+      font-size: 16px;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent2);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--accent); color: #001018; padding: 10px 14px; z-index: 100; }
+    .skip:focus { left: 12px; top: 12px; }
+    .wrap { width: min(calc(100% - 36px), var(--max)); margin: 0 auto; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); font-weight: 760; letter-spacing: .05em; font-size: .95rem; text-decoration: none; }
+    .brand:hover { text-decoration: none; }
+    .mark { width: 34px; height: 34px; flex: 0 0 34px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9rem; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--ink); text-decoration: none; }
+    main { padding: 54px 0 72px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 46px; align-items: center; padding: 28px 0 58px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); text-transform: uppercase; letter-spacing: .16em; font-weight: 720; font-size: .72rem; margin-bottom: 20px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 16px var(--ok); }
+    h1 { font-size: clamp(2.55rem, 6.4vw, 4.6rem); line-height: 1.02; letter-spacing: -.045em; margin: 0 0 22px; font-weight: 820; }
+    h1 span { background: linear-gradient(110deg, var(--accent), var(--accent2) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: clamp(1.05rem, 2vw, 1.22rem); color: var(--muted); max-width: 40em; margin: 0 0 28px; }
+    .lead strong { color: var(--ink); font-weight: 640; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 11px 18px; border-radius: 12px; border: 1px solid var(--line-strong); color: var(--ink); background: rgba(255, 255, 255, .04); font-weight: 700; font-size: .92rem; }
+    .btn:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(120deg, var(--accent), var(--accent2)); color: #06111b; border: 0; }
+    @media (prefers-color-scheme: light) { .btn.primary { color: #ffffff; } }
+    .fineprint { color: var(--muted); font-size: .82rem; margin: 0; }
+    .hero-panel { border: 1px solid var(--line); background: var(--panel); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(16px); }
+    .hero-panel h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); margin: 0 0 14px; }
+    .facts { display: grid; gap: 12px; }
+    .fact { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .fact:last-child { border-bottom: 0; padding-bottom: 0; }
+    .fact-icon { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--accent); border: 1px solid var(--line-strong); background: rgba(114, 228, 247, .07); font-size: .82rem; font-weight: 800; }
+    .fact strong { display: block; font-size: .95rem; }
+    .fact span { color: var(--muted); font-size: .82rem; }
+    section { padding-top: 58px; scroll-margin-top: 86px; }
+    .section-head { max-width: 760px; margin-bottom: 24px; }
+    .kicker { color: var(--accent2); text-transform: uppercase; letter-spacing: .14em; font-size: .73rem; font-weight: 760; margin: 0 0 8px; }
+    h2 { font-size: clamp(1.62rem, 3.3vw, 2.3rem); line-height: 1.14; letter-spacing: -.028em; margin: 0 0 12px; }
+    h3 { font-size: 1.05rem; margin: 0 0 8px; }
+    .section-head p, .muted { color: var(--muted); }
+    .grid { display: grid; gap: 16px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: 20px; backdrop-filter: blur(12px); }
+    .card p { color: var(--muted); margin: 0; font-size: .92rem; }
+    .card ul { margin: 10px 0 0; padding-left: 1.1em; color: var(--muted); font-size: .92rem; }
+    .card li + li { margin-top: 6px; }
+    .card h3 { color: var(--ink); }
+    .verdict { display: inline-flex; align-items: center; gap: 6px; border: 1px solid currentColor; border-radius: 999px; padding: 3px 9px; font-size: .68rem; font-weight: 760; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+    .verified { color: var(--ok); }
+    .built { color: var(--warn); }
+    .not { color: var(--bad); }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: .82rem; margin: 0 0 18px; align-items: center; }
+    .legend .verdict { text-transform: none; letter-spacing: 0; font-size: .72rem; }
+    .table-wrap { border: 1px solid var(--line); border-radius: 18px; overflow-x: auto; background: var(--panel); }
+    table { width: 100%; border-collapse: collapse; min-width: 690px; }
+    th, td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: 0; }
+    th { font-size: .72rem; text-transform: uppercase; letter-spacing: .11em; color: var(--muted); font-weight: 760; background: rgba(255, 255, 255, .015); }
+    td { font-size: .9rem; }
+    td:first-child { width: 26%; font-weight: 680; color: var(--ink); }
+    td:last-child { color: var(--muted); width: 44%; }
+    td:nth-child(2) { width: 19%; }
+    .callout { border: 1px solid var(--line-strong); background: linear-gradient(120deg, rgba(114, 228, 247, .09), rgba(155, 156, 255, .08)); border-radius: 18px; padding: 18px 20px; color: var(--muted); margin-top: 16px; }
+    .callout strong { color: var(--ink); }
+    .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; align-items: start; }
+    .list-card { border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: 20px; }
+    .list-card h3 { display: flex; align-items: center; gap: 8px; }
+    .list-card ul { margin: 10px 0 0; padding-left: 1.15em; color: var(--muted); }
+    .list-card li + li { margin-top: 7px; }
+    .list-card.wont h3 { color: var(--bad); }
+    .list-card.can h3 { color: var(--ok); }
+    .install { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .install a { color: inherit; text-decoration: none; display: block; }
+    .install a:hover { text-decoration: none; }
+    .install .card { transition: border-color .16s ease, transform .16s ease; }
+    .install a:hover .card { border-color: var(--accent); transform: translateY(-2px); }
+    .download-name { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; overflow-wrap: anywhere; display: block; margin-top: 12px; }
+    .small { font-size: .8rem; color: var(--muted); }
+    .checks { display: grid; gap: 10px; margin-top: 14px; }
+    .check { display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: .88rem; color: var(--muted); }
+    .check b { color: var(--ink); font-weight: 640; }
+    .check .yes { color: var(--ok); font-weight: 800; }
+    .check .future { color: var(--warn); font-weight: 800; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: .84rem; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+    .foot nav { gap: 8px 18px; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 18px; }
+      .grid.three, .install { grid-template-columns: 1fr 1fr; }
+      .split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      main { padding-top: 28px; }
+      .bar { align-items: flex-start; flex-direction: column; gap: 10px; }
+      nav { gap: 5px 13px; font-size: .84rem; }
+      .grid.three, .grid.two, .install { grid-template-columns: 1fr; }
+      section { padding-top: 42px; }
+      .hero-panel { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn:hover, .install a:hover .card { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="JARVIS Community Edition home">
+        <svg class="mark" viewBox="0 0 64 64" role="img" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#72e4f7"/>
+              <stop offset="1" stop-color="#9b9cff"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="url(#g)" stroke-width="2" opacity=".55"/>
+          <circle cx="32" cy="32" r="18" fill="none" stroke="url(#g)" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="8" fill="url(#g)"/>
+          <path d="M32 6v10M32 48v10M6 32h10M48 32h10" stroke="url(#g)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        J.A.R.V.I.S. <span style="color:var(--accent)">Community</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#limits">Limits</a>
+        <a href="#install">Install</a>
+        <a href="#security">Security</a>
+        <a href="https://github.com/Grlewis1/jarvis-community#readme">Docs</a>
+        <a href="https://github.com/Grlewis1/jarvis-community">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div id="top"></div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span> Community preview · v0.1.0</div>
+        <h1 id="hero-title">Your own <span>JARVIS</span>,<br>on your own hardware.</h1>
+        <p class="lead">A self-hosted personal AI assistant that runs on a <strong>Windows PC or Linux server</strong>. Bring your own models, connect optional Home Assistant and add Android, Wear OS and agent-runner add-ons. <strong>Your data stays in your own data folder.</strong></p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/Grlewis1/jarvis-community/releases/latest">Download v0.1.0</a>
+          <a class="btn" href="#capabilities">What can it do?</a>
+          <a class="btn" href="https://github.com/Grlewis1/jarvis-community#readme">Read the docs</a>
+        </div>
+        <p class="fineprint">MIT-licensed · unsigned test build · no telemetry · no bundled model weights or API keys</p>
+      </div>
+      <aside class="hero-panel" aria-label="At a glance">
+        <h2>At a glance</h2>
+        <div class="facts">
+          <div class="fact"><div class="fact-icon" aria-hidden="true">01</div><div><strong>Runs where you choose</strong><span>Windows PC/server or Linux x64 with systemd or Docker.</span></div></div>
+          <div class="fact"><div class="fact-icon" aria-hidden="true">02</div><div><strong>Bring your own AI</strong><span>OpenAI-compatible APIs, DeepSeek, Ollama, LM Studio or your own gateway.</span></div></div>
+          <div class="fact"><div class="fact-icon" aria-hidden="true">03</div><div><strong>Optional add-ons</strong><span>Home Assistant, Android/Wear apps, desktop HUD and agent runners.</span></div></div>
+          <div class="fact"><div class="fact-icon" aria-hidden="true">04</div><div><strong>Local-first privacy</strong><span>No telemetry, no call-home. You configure every endpoint.</span></div></div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="capabilities" aria-labelledby="capabilities-title">
+      <div class="section-head">
+        <p class="kicker">Capabilities</p>
+        <h2 id="capabilities-title">What JARVIS can and can’t do today</h2>
+        <p>This is a <strong>v0.1.0 community preview</strong>. The table separates what was tested on clean virtual machines from what is built but still needs a real device or installation, and what is deliberately out of scope. Full evidence is in the <a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/AUDIT.md">verification and privacy audit</a>.</p>
+      </div>
+      <div class="legend" aria-label="Status key">
+        <span class="verdict verified">Verified</span> tested cleanly or covered by the automated suite
+        <span class="verdict built">Built / device test pending</span> implemented, but not fully exercised yet
+        <span class="verdict not">Not included</span> outside this edition or intentionally unsupported
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="small" style="text-align:left; padding:12px 16px 0; caption-side:top;">JARVIS Community Edition 0.1.0 — capability status on 17 December 2026</caption>
+          <thead>
+            <tr><th scope="col">Area</th><th scope="col">Status</th><th scope="col">What that means in practice</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Core hub &amp; browser HUD</td>
+              <td><span class="verdict verified">Verified</span></td>
+              <td>Installs run on Windows and Linux; setup, sign-in, streaming chat, notifications, approvals, memory, pairing and settings were exercised. Node.js is bundled for x64 installs.</td>
+            </tr>
+            <tr>
+              <td>Your own AI provider</td>
+              <td><span class="verdict verified">Verified</span></td>
+              <td>OpenAI-compatible endpoints, DeepSeek, Ollama and LM Studio. Tested with a real local <code>qwen4-35b-a3b-ultra</code> endpoint (provider check, chat, streaming, memory tool-loop) and with mocks. No model is included.</td>
+            </tr>
+            <tr>
+              <td>Windows PC installer</td>
+              <td><span class="verdict verified">Verified</span></td>
+              <td>Silent clean-VM install, default path with spaces, custom path, desktop HUD window, shortcuts, bundled add-ons and uninstall passed. The <em>interactive</em> wizard pages still need a manual click-through. The build is unsigned, so SmartScreen will warn.</td>
+            </tr>
+            <tr>
+              <td>Windows server mode</td>
+              <td><span class="verdict verified">Verified</span></td>
+              <td>Elevated install registered the SYSTEM boot task, started the hub before user logon after reboot, added the firewall rule and uninstalled cleanly. LAN devices require a Private/Domain network profile; the test VM’s Public profile blocked them.</td>
+            </tr>
+            <tr>
+              <td>Linux server</td>
+              <td><span class="verdict verified">Verified</span></td>
+              <td>Native systemd install, <code>install.sh --update</code>, Docker Compose install and uninstall, and data-preserving uninstall passed on Debian 13. Applying a release through the GitHub-backed <code>update.sh</code> and systemd restart-after-reboot still need a server-side test.</td>
+            </tr>
+            <tr>
+              <td>Desktop HUD</td>
+              <td><span class="verdict built">Verified window; behavior pending</span></td>
+              <td>The installed launcher opens a real Tauri window with WebView2 support. Tray, global hotkey, sign-out and broader live interaction still need manual validation.</td>
+            </tr>
+            <tr>
+              <td>Home Assistant</td>
+              <td><span class="verdict built">Implemented; live test pending</span></td>
+              <td>Reads states and, when control is enabled, makes a narrow allowlisted set of calls. Assistant writes require approval in the HUD or on the paired phone. Locks, alarms, cameras, scripts, shell commands and HA configuration are never available. Automated mock tests passed; a live HA instance was not exercised in this audit.</td>
+            </tr>
+            <tr>
+              <td>Android &amp; Wear OS add-ons</td>
+              <td><span class="verdict built">Built; device test pending</span></td>
+              <td>Both APKs compile, are signed with the same community key, and are served from the hub with one-time pairing. Physical-device install, QR pairing, notifications, voice and watch relay have not yet been tested here. No iOS or Apple apps.</td>
+            </tr>
+            <tr>
+              <td>Agent runners / DSH</td>
+              <td><span class="verdict built">Built; live runtime pending</span></td>
+              <td>The hub has a queue, runner tokens and an external runner protocol. An optional DSH runner is included. DSH itself is <strong>not</strong> bundled and its real headless execution was not tested in this audit. Runners are trusted infrastructure, not a sandbox.</td>
+            </tr>
+            <tr>
+              <td>Updates</td>
+              <td><span class="verdict built">Check built; auto-apply pending</span></td>
+              <td>HUD update checks use public GitHub Releases; installed Windows builds have a checksum-verified installer path, Linux has <code>update.sh</code>, Android can self-update, and watch updates are manual. A real public-release auto-apply cycle still needs validation.</td>
+            </tr>
+            <tr>
+              <td>Security &amp; privacy</td>
+              <td><span class="verdict verified">Audited</span></td>
+              <td>Final audit: 0 owner-data or credential findings across source, APKs, installer, portable and server payloads. No telemetry or external UI assets. Access tokens, one-time setup/pairing codes, per-runner tokens and Home Assistant approvals are in place. This is not a third-party penetration test.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><strong>How to read “verified”:</strong> the clean-VM tests used disposable Windows 11 and Debian 13 virtual machines and real installers. “Device pending” means the code is built and was tested by automated suites or static checks, but not on real hardware. Nothing here is a claim of production readiness.</div>
+    </section>
+
+    <section id="limits" aria-labelledby="limits-title">
+      <div class="section-head">
+        <p class="kicker">Scope and honest limits</p>
+        <h2 id="limits-title">What it can’t do (and what isn’t included)</h2>
+        <p>The assistant is intentionally narrow. It is a personal local hub, not a hosted cloud assistant, not a home-automation replacement, and not a hardened multi-user service.</p>
+      </div>
+      <div class="split">
+        <article class="list-card can">
+          <h3>What it can do</h3>
+          <ul>
+            <li>Run a local hub, browser HUD and store settings, conversations, memory and audit history in your own data folder.</li>
+            <li>Connect to the AI provider and service endpoints you choose; no shared provider keys are shipped.</li>
+            <li>Chat, stream answers, keep memory, read Home Assistant state, queue agent tasks and show notifications.</li>
+            <li>Ask for explicit approval before an assistant-requested Home Assistant action, with duplicate approvals rejected and actions limited to ordinary devices.</li>
+            <li>Serve optional Android and Wear OS packages from the hub and pair with a one-time code.</li>
+            <li>Install as a Windows PC app, a Windows boot service, a Linux systemd service, a Docker container or a portable ZIP.</li>
+            <li>Check public GitHub Releases for updates and show release notes and asset links.</li>
+          </ul>
+        </article>
+        <article class="list-card wont">
+          <h3>What it can’t do / does not include</h3>
+          <ul>
+            <li><strong>No hosted service, account or cloud storage.</strong> You supply the hardware, network, provider keys and backups.</li>
+            <li><strong>No model weights or API credits.</strong> Bring your own provider, key, local runtime or gateway.</li>
+            <li><strong>No iOS, macOS or Apple apps.</strong> Windows and Linux only in this edition.</li>
+            <li><strong>No public-internet exposure by default.</strong> The hub does not terminate TLS; use a trusted LAN, VPN or your own TLS reverse proxy.</li>
+            <li><strong>No multi-user roles or tenancy.</strong> It is a single-owner installation; anyone with the hub token has the owner’s access.</li>
+            <li><strong>No locks, alarms, cameras, scripts or shell commands through Home Assistant.</strong> Those systems stay in Home Assistant.</li>
+            <li><strong>No general shell/code execution from chat.</strong> Agent runners run separately and must be treated as trusted infrastructure.</li>
+            <li><strong>No DSH bundled</strong> and no unified “install my agent engine” button; you provide and configure your own DSH/runtime.</li>
+            <li><strong>No watch self-updater, app-store distribution or production code signing.</strong> SmartScreen and Android warnings are expected.</li>
+            <li><strong>No claim of production readiness.</strong> v0.1.0 is a preview; interactive installer pages, real phones, live Home Assistant, live DSH and a full auto-update cycle still need manual validation.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" aria-labelledby="install-title">
+      <div class="section-head">
+        <p class="kicker">Install</p>
+        <h2 id="install-title">Pick your machine</h2>
+        <p>All release files and checksums live on the <a href="https://github.com/Grlewis1/jarvis-community/releases/latest">latest GitHub Release</a>. Verify the SHA-256 before running anything.</p>
+      </div>
+      <div class="install">
+        <a href="https://github.com/Grlewis1/jarvis-community/releases/latest">
+          <div class="card">
+            <span class="verdict verified">Windows</span>
+            <h3 style="margin-top:12px;">PC or server installer</h3>
+            <p>Choose the folder, PC or server mode, desktop HUD and optional add-ons. The setup wizard then connects your model provider and optional Home Assistant.</p>
+            <span class="download-name">Jarvis-Setup-0.1.0.exe</span>
+          </div>
+        </a>
+        <a href="https://github.com/Grlewis1/jarvis-community/releases/latest">
+          <div class="card">
+            <span class="verdict verified">Linux</span>
+            <h3 style="margin-top:12px;">Native or Docker server</h3>
+            <p>Unzip, then run <code>sudo bash install.sh</code>. Choose systemd or Docker Compose, folders and add-ons. Data can be kept across updates.</p>
+            <span class="download-name">jarvis-server-0.1.0.zip</span>
+          </div>
+        </a>
+        <a href="https://github.com/Grlewis1/jarvis-community/releases/latest">
+          <div class="card">
+            <span class="verdict verified">Portable</span>
+            <h3 style="margin-top:12px;">Windows ZIP</h3>
+            <p>No installer. Extract anywhere (including a path with spaces), then run <code>Start-Jarvis.cmd</code>. No shortcuts, startup or uninstaller.</p>
+            <span class="download-name">Jarvis-Portable-0.1.0.zip</span>
+          </div>
+        </a>
+      </div>
+      <div class="callout"><strong>Phone and watch add-ons:</strong> the Android and Wear OS APKs are included in the installer if selected and are served from the hub’s <strong>Add-ons</strong> page. Wear OS usually needs ADB sideloading or an internal-testing track; the phone app is required for the watch.</div>
+    </section>
+
+    <section id="security" aria-labelledby="security-title">
+      <div class="section-head">
+        <p class="kicker">Security &amp; privacy</p>
+        <h2 id="security-title">Built to keep you in control</h2>
+      </div>
+      <div class="grid three">
+        <article class="card">
+          <h3>No telemetry</h3>
+          <p>The HUD makes no external font, script or CDN requests. Network traffic goes to the endpoints you configure: your model provider, optional Home Assistant, the GitHub update check, and the services you enable.</p>
+        </article>
+        <article class="card">
+          <h3>Keys stay local</h3>
+          <p>Provider, Home Assistant and hub tokens live in your data folder. The mobile APK has no compiled owner credentials. The desktop uses Windows Credential Manager and process-only environment overrides.</p>
+        </article>
+        <article class="card">
+          <h3>Explicit permissions</h3>
+          <p>Setup needs a code from a non-loopback device; pairing codes are one-time; runner tokens are separate from the hub token; Home Assistant writes require approval and stay within a narrow allowlist.</p>
+        </article>
+      </div>
+      <p class="small" style="margin-top:16px;">Read <a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/SECURITY-PRIVACY.md">Security and privacy</a> and the <a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/AUDIT.md">audit and verification report</a> for the full threat boundaries and test evidence.</p>
+    </section>
+
+    <section aria-labelledby="docs-title">
+      <div class="section-head">
+        <p class="kicker">Documentation</p>
+        <h2 id="docs-title">Everything you need to set it up</h2>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Install and setup</h3>
+          <ul>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/INSTALL-WINDOWS.md">Windows install guide</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/PORTABLE.md">Portable ZIP guide</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/INSTALL-SERVER.md">Linux / Docker server guide</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/SETUP.md">Setup wizard guide</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/AI-PROVIDERS.md">AI providers</a></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Features, limits and support</h3>
+          <ul>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/HOME-ASSISTANT.md">Home Assistant</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/MOBILE-WATCH.md">Android and Wear OS</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/AGENTS.md">Agent runners and DSH</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/UPDATES.md">Updates</a></li>
+            <li><a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="small" style="margin-top:18px;">Found a bug or have a test result? Open an <a href="https://github.com/Grlewis1/jarvis-community/issues">issue</a> with the build version and logs (no tokens, personal data or screenshots with private information).</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <strong>JARVIS Community Edition</strong> · v0.1.0 community preview · MIT licence · third-party components under their own licences.
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Grlewis1/jarvis-community/blob/main/LICENSE">Licence</a>
+        <a href="https://github.com/Grlewis1/jarvis-community/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a>
+        <a href="https://github.com/Grlewis1/jarvis-community/blob/main/docs/AUDIT.md">Audit</a>
+        <a href="https://github.com/Grlewis1/jarvis-community/issues">Issues</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -13,8 +13,9 @@ committed as `GITHUB-DETAILS.example.env`; copy it if the local file is missing.
 - `GITHUB_REPO` — new repository name.
 - `GITHUB_VISIBILITY` — `private` or `public`.
 - `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL` — commit identity.
-- `GITHUB_LICENSE` — e.g. MIT, Apache-2.0, or proprietary. The bundled `LICENSE` is a
-  friend-test licence; replace it if you choose a public open-source licence.
+- `GITHUB_LICENSE` — this project is released under **MIT**; the root `LICENSE` and
+  `THIRD-PARTY-NOTICES.md` cover the project and its third-party components. Keep your
+  chosen GitHub licence consistent with these files.
 - `GH_TOKEN` — optional fine-grained personal access token for automation. Leave blank
   if you prefer to authenticate with Git/credential-manager or push yourself. Never
   commit this file or paste the token into an issue.
@@ -119,6 +120,14 @@ can verify and install it. On servers, use the server ZIP or `update.sh`.
 - Rotate/limit the GitHub token if it was placed in the local details file.
 - Keep the mobile signing keystore and any future Windows code-signing key in a secure
   location; losing the Android key prevents in-place updates.
+
+## Homepage (GitHub Pages)
+
+The public landing page is `docs/index.html`; `docs/.nojekyll` keeps it a static page. It
+is deployed from the `main` branch's `/docs` folder at
+<https://grlewis1.github.io/jarvis-community/> and the repository's Homepage field points
+there. The page states what is verified, what is built but not yet device-tested, and what
+is explicitly unsupported. Update it whenever the capability table or version changes.
 
 ## Signing status
 

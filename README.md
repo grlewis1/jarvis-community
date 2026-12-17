@@ -1,5 +1,7 @@
 # J.A.R.V.I.S. Community Edition
 
+**Homepage:** <https://grlewis1.github.io/jarvis-community/> · **Downloads:** <https://github.com/Grlewis1/jarvis-community/releases>
+
 A self-hosted personal assistant you can run on your own Windows PC or Linux server. It
 brings its own local data, a browser HUD, an optional Windows desktop HUD, optional
 Android and Wear OS add-ons, optional Home Assistant, and configurable agent runners.
@@ -182,5 +184,5 @@ network. This build is not a hardened multi-tenant service.
 
 ## Licence
 
-This is a friend test build under the terms in [LICENSE](LICENSE). Third-party
-components remain under their own licences — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT — see [LICENSE](LICENSE). Third-party components remain under their own licences —
+see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
